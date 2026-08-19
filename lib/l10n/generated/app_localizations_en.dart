@@ -562,7 +562,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsDataSourceMock => 'Sample data';
 
   @override
-  String get settingsDataSourceLive => 'Live backend';
+  String get settingsDataSourceLive => 'Live backend (Performance only)';
 
   @override
   String get settingsAccount => 'Account';

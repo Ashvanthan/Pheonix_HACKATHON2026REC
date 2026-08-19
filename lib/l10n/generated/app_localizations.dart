@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDataSourceLive.
   ///
   /// In en, this message translates to:
-  /// **'Live backend'**
+  /// **'Live backend (Performance only)'**
   String get settingsDataSourceLive;
 
   /// No description provided for @settingsAccount.

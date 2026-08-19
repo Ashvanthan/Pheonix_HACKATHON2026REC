@@ -568,7 +568,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get settingsDataSourceMock => 'மாதிரி தரவு';
 
   @override
-  String get settingsDataSourceLive => 'நேரடி சேவையகம்';
+  String get settingsDataSourceLive => 'நேரடி சேவையகம் (செயல்திறன் மட்டும்)';
 
   @override
   String get settingsAccount => 'கணக்கு';

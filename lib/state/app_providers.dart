@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api/api_client.dart';
 import '../core/config/app_config.dart';
-import '../data/repositories/api_solar_repository.dart';
+import '../data/repositories/hybrid_solar_repository.dart';
 import '../data/repositories/mock_solar_repository.dart';
 import '../data/repositories/solar_repository.dart';
 
@@ -74,6 +74,11 @@ final apiClientProvider = Provider<ApiClient>((ref) {
 /// Resolves to the mock or live repository. Every screen depends on this, never
 /// on a concrete implementation, which is what makes the switch a no-op for the
 /// UI layer.
+///
+/// The "live" side is [HybridSolarRepository], not a fully-live one: only the
+/// Performance Agent has a working backend today. When the Forecast and
+/// Advocate backends land, they get folded into that class one method at a
+/// time — this provider does not need to change again for that.
 final solarRepositoryProvider = Provider<SolarRepository>((ref) {
   final useMock = ref.watch(dataSourceProvider);
   if (useMock) {
@@ -84,5 +89,11 @@ final solarRepositoryProvider = Provider<SolarRepository>((ref) {
     // during a demo survives to the next screen.
     return MockSolarRepository();
   }
-  return ApiSolarRepository(ref.watch(apiClientProvider));
+  if (kDebugMode) {
+    debugPrint(
+      '[solarnexus] Performance is live; Forecast/Advocate/Dashboard/Alerts '
+      'still serve mock fixtures until their backends exist',
+    );
+  }
+  return HybridSolarRepository(ref.watch(apiClientProvider));
 });

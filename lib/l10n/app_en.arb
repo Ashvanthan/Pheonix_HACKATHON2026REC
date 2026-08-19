@@ -202,7 +202,7 @@
   "settingsApiBaseUrl": "API base URL",
   "settingsDataSource": "Data source",
   "settingsDataSourceMock": "Sample data",
-  "settingsDataSourceLive": "Live backend",
+  "settingsDataSourceLive": "Live backend (Performance only)",
   "settingsAccount": "Account",
   "settingsAbout": "About",
   "settingsVersion": "Version {version}",

@@ -202,7 +202,7 @@
   "settingsApiBaseUrl": "API முகவரி",
   "settingsDataSource": "தரவு மூலம்",
   "settingsDataSourceMock": "மாதிரி தரவு",
-  "settingsDataSourceLive": "நேரடி சேவையகம்",
+  "settingsDataSourceLive": "நேரடி சேவையகம் (செயல்திறன் மட்டும்)",
   "settingsAccount": "கணக்கு",
   "settingsAbout": "பற்றி",
   "settingsVersion": "பதிப்பு {version}",

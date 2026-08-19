@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import performance
 from app.core.config import settings
@@ -34,6 +35,18 @@ app = FastAPI(
     version="0.2.0",
     description="FastAPI backend for SolarNexus. Currently exposes Agent 1 (Performance Agent).",
     lifespan=lifespan,
+)
+
+# The Android build talks to FastAPI over raw HTTP, which CORS never touches,
+# but the Flutter *web* target runs in a browser and every request would
+# otherwise be blocked before it leaves the tab. Wide open because this is a
+# hackathon backend behind no auth yet — tighten to the deployed origin before
+# this goes anywhere real.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(performance.router)
