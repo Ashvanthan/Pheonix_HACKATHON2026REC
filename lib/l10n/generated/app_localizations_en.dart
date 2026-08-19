@@ -244,6 +244,272 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add a billing record and the advocate agent will check it.';
 
   @override
+  String get auditTitle => 'Billing audit';
+
+  @override
+  String get auditSubtitle => 'Your meter readings, checked against every bill';
+
+  @override
+  String get auditRecoverable => 'Recoverable';
+
+  @override
+  String get auditRecoverableHint =>
+      'Missing credit across every month audited so far';
+
+  @override
+  String get auditMeterExport => 'Your meter';
+
+  @override
+  String get auditBilledCredit => 'They credited';
+
+  @override
+  String get auditExpectedYield => 'Physics says';
+
+  @override
+  String get auditDiscrepancy => 'Shortfall';
+
+  @override
+  String get auditFinancialLoss => 'Worth';
+
+  @override
+  String auditMonthsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months short',
+      one: '1 month short',
+      zero: 'No months short',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get auditHealthBalanced => 'Balanced';
+
+  @override
+  String get auditHealthLogged => 'Discrepancy logged';
+
+  @override
+  String get auditHealthDisputeReady => 'Dispute ready';
+
+  @override
+  String get auditLedgerTitle => 'Evidence ledger';
+
+  @override
+  String get auditLedgerSubtitle => 'One row per billing cycle';
+
+  @override
+  String get auditChartTitle => 'Meter against bill';
+
+  @override
+  String get auditChartLegendMeter => 'Meter export';
+
+  @override
+  String get auditChartLegendBilled => 'DISCOM credit';
+
+  @override
+  String get auditEmpty => 'No evidence logged yet.';
+
+  @override
+  String get auditEmptyBody =>
+      'Photograph your net meter and upload a bill. Once both are in, every month is checked automatically.';
+
+  @override
+  String get auditAddEvidence => 'Add evidence';
+
+  @override
+  String auditThreshold(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A petition is offered once $count months are short.',
+      one: 'A petition is offered once 1 month is short.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditSystemLine(String capacity, String discom) {
+    return '$capacity kW rooftop solar · $discom · Active audit';
+  }
+
+  @override
+  String get ledgerStatusMatched => 'Matched';
+
+  @override
+  String get ledgerStatusUnderCredited => 'Under-credited';
+
+  @override
+  String get ledgerStatusDisputeFiled => 'Dispute filed';
+
+  @override
+  String get ledgerStatusAwaiting => 'Awaiting evidence';
+
+  @override
+  String get anomalyBillingError => 'Billing error';
+
+  @override
+  String get anomalyBillingErrorBody =>
+      'Your system generated normally and the meter recorded the export, but the bill credited less. This is the DISCOM\'s to correct.';
+
+  @override
+  String get anomalyHardwareFault => 'Check your inverter';
+
+  @override
+  String get anomalyHardwareFaultBody =>
+      'There was sunlight, but the meter recorded no export. That points to a trip or a fault on your side, not a billing mistake.';
+
+  @override
+  String get anomalyMeterDefect => 'Meter reading looks wrong';
+
+  @override
+  String get anomalyMeterDefectBody =>
+      'This reading cannot be reconciled with the weather for the period. Ask for the meter to be tested before filing anything.';
+
+  @override
+  String get anomalyNone => 'Nothing to dispute';
+
+  @override
+  String get anomalyNoneBody => 'Meter and bill agree for this cycle.';
+
+  @override
+  String get ingestTitle => 'Add evidence';
+
+  @override
+  String get ingestTabMeter => 'Scan net meter';
+
+  @override
+  String get ingestTabBill => 'Upload bill';
+
+  @override
+  String get ingestMeterPrompt => 'Photograph the meter display';
+
+  @override
+  String get ingestMeterHint =>
+      'Fit the digits inside the frame. Hold steady — glare is the usual cause of a misread.';
+
+  @override
+  String get ingestBillPrompt => 'Upload your electricity bill';
+
+  @override
+  String get ingestBillHint =>
+      'PDF, PNG or JPG. The export credit line is what we read.';
+
+  @override
+  String get ingestTakePhoto => 'Take photo';
+
+  @override
+  String get ingestChooseImage => 'Choose image';
+
+  @override
+  String get ingestChooseFile => 'Choose file';
+
+  @override
+  String get ingestReading => 'Reading the display…';
+
+  @override
+  String get ingestParsing => 'Reading the bill…';
+
+  @override
+  String get ingestExtractedExport => 'Exported units';
+
+  @override
+  String get ingestExtractedCredit => 'Credited units';
+
+  @override
+  String get ingestConfirmTitle => 'Check this reading';
+
+  @override
+  String get ingestConfirmBody =>
+      'Compare it against the photo. Correct it if the digits are wrong.';
+
+  @override
+  String get ingestLowConfidence =>
+      'Some digits were unclear — please confirm.';
+
+  @override
+  String get ingestPeriodLabel => 'Billing cycle';
+
+  @override
+  String get ingestPeriodHint => 'e.g. July 2026';
+
+  @override
+  String get ingestSave => 'Save to ledger';
+
+  @override
+  String get ingestSaved => 'Saved to your ledger';
+
+  @override
+  String get ingestRetake => 'Retake';
+
+  @override
+  String get ingestReplace => 'Choose another';
+
+  @override
+  String get ingestNeedsPeriod => 'Enter the billing cycle this belongs to.';
+
+  @override
+  String get ingestAccountNo => 'Account no.';
+
+  @override
+  String get petitionTitle => 'CGRF petition';
+
+  @override
+  String get petitionSubtitle =>
+      'A formal grievance, filled in from your ledger';
+
+  @override
+  String get petitionGenerate => 'Prepare petition';
+
+  @override
+  String get petitionGenerating => 'Assembling your petition…';
+
+  @override
+  String get petitionClaimed => 'Claiming';
+
+  @override
+  String get petitionPeriods => 'Cycles covered';
+
+  @override
+  String get petitionForum => 'Filing with';
+
+  @override
+  String get petitionLegalBasis => 'Legal basis';
+
+  @override
+  String get petitionAttachments => 'Attached evidence';
+
+  @override
+  String get petitionPreview => 'What will be filed';
+
+  @override
+  String get petitionDownload => 'Download PDF';
+
+  @override
+  String get petitionSubmit => 'Submit to grievance portal';
+
+  @override
+  String get petitionSubmitted => 'Petition filed';
+
+  @override
+  String get petitionSubmittedBody =>
+      'Keep your reference number. The forum must respond within the statutory period.';
+
+  @override
+  String get petitionReference => 'Reference';
+
+  @override
+  String get petitionNotReady => 'Not enough evidence yet';
+
+  @override
+  String get petitionNotReadyBody =>
+      'Log at least two under-credited cycles before filing. A single month is usually settled faster by asking the DISCOM directly.';
+
+  @override
+  String get petitionDisclaimer =>
+      'Review every figure before filing. You are submitting this in your own name.';
+
+  @override
   String get alertsTitle => 'Alerts';
 
   @override

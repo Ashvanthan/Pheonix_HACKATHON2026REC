@@ -122,6 +122,88 @@ enum AgentType {
   }
 }
 
+/// The Advocate agent's forensic verdict on a single billing cycle.
+///
+/// This is the physics sanity check, not the arithmetic one: [discomBillingError]
+/// is the only classification that supports a grievance, because it is the only
+/// one where the roof demonstrably produced what the meter recorded and the
+/// DISCOM still under-credited it. The hardware classifications exist so the app
+/// never files a petition over the user's own inverter tripping.
+enum AnomalyClass {
+  /// Physics agrees with the meter; the bill does not. Dispute-eligible.
+  discomBillingError('DISCOM_BILLING_ERROR'),
+
+  /// Irradiance was available but the meter recorded no export — the fault is
+  /// on the user's side of the connection.
+  inverterTripOrHardwareFault('INVERTER_TRIP_OR_HARDWARE_FAULT'),
+
+  /// The reading cannot be reconciled with physics in either direction.
+  meterDefect('METER_DEFECT'),
+
+  /// Meter and bill agree within tolerance.
+  none('NONE'),
+
+  unknown('UNKNOWN');
+
+  const AnomalyClass(this.wire);
+  final String wire;
+
+  static AnomalyClass fromWire(String? value) {
+    for (final a in AnomalyClass.values) {
+      if (a.wire == value) return a;
+    }
+    return AnomalyClass.unknown;
+  }
+
+  /// Only a proven billing error justifies a statutory petition. Hardware faults
+  /// and meter defects are real problems, but they are not the DISCOM's to answer.
+  bool get isDisputable => this == AnomalyClass.discomBillingError;
+}
+
+/// Where a billing cycle stands in the audit lifecycle.
+enum LedgerStatus {
+  /// Meter and bill reconcile.
+  matched('MATCHED'),
+
+  /// A shortfall is logged but no petition has been filed.
+  underCredited('UNDER_CREDITED'),
+
+  /// A CGRF petition has been generated and submitted for this cycle.
+  disputeFiled('DISPUTE_FILED'),
+
+  /// Awaiting one of the two inputs — the row is incomplete, not clean.
+  awaitingEvidence('AWAITING_EVIDENCE');
+
+  const LedgerStatus(this.wire);
+  final String wire;
+
+  static LedgerStatus fromWire(String? value) {
+    for (final s in LedgerStatus.values) {
+      if (s.wire == value) return s;
+    }
+    return LedgerStatus.awaitingEvidence;
+  }
+}
+
+/// Which of the two ingestion pathways produced a reading.
+enum EvidenceKind {
+  /// A photograph of the physical bi-directional meter — ground truth.
+  meterPhoto('meter_photo'),
+
+  /// A DISCOM bill, PDF or scan — the utility's own record.
+  billDocument('bill_document');
+
+  const EvidenceKind(this.wire);
+  final String wire;
+
+  static EvidenceKind fromWire(String? value) {
+    for (final k in EvidenceKind.values) {
+      if (k.wire == value) return k;
+    }
+    return EvidenceKind.meterPhoto;
+  }
+}
+
 /// Shared severity used by the alerts feed. Alerts come from all three agents,
 /// so they use the widest of the severity vocabularies.
 enum AlertSeverity {

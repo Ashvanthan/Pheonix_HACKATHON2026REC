@@ -65,6 +65,50 @@ class StatusStyle {
     }
   }
 
+  static StatusStyle forLedger(LedgerStatus status) {
+    switch (status) {
+      case LedgerStatus.matched:
+        return _normal;
+      case LedgerStatus.underCredited:
+        return _critical;
+      case LedgerStatus.disputeFiled:
+        // Filed is neither good nor bad — it is in progress, so it takes the
+        // neutral notice colour rather than staying alarming.
+        return _info;
+      case LedgerStatus.awaitingEvidence:
+        return const StatusStyle(
+          color: AppColors.textMuted,
+          icon: Icons.hourglass_empty_rounded,
+        );
+    }
+  }
+
+  /// A billing error is the only classification that reads as the utility's
+  /// fault, so it takes the alarming colour; hardware problems are the user's
+  /// to fix and take the warning colour instead.
+  static StatusStyle forAnomaly(AnomalyClass value) {
+    switch (value) {
+      case AnomalyClass.discomBillingError:
+        return const StatusStyle(
+          color: AppColors.coral,
+          icon: Icons.gavel_rounded,
+        );
+      case AnomalyClass.inverterTripOrHardwareFault:
+        return const StatusStyle(
+          color: AppColors.saffron,
+          icon: Icons.electrical_services_rounded,
+        );
+      case AnomalyClass.meterDefect:
+        return const StatusStyle(
+          color: AppColors.saffron,
+          icon: Icons.speed_rounded,
+        );
+      case AnomalyClass.none:
+      case AnomalyClass.unknown:
+        return _normal;
+    }
+  }
+
   static StatusStyle forAlert(AlertSeverity severity) {
     switch (severity) {
       case AlertSeverity.info:

@@ -133,6 +133,42 @@ class ApiClient {
     });
   }
 
+  /// POSTs a file as multipart form data, returning the parsed JSON object.
+  ///
+  /// Used by the two ingestion pathways. Bytes are passed in rather than a
+  /// path so a camera capture, a picked file and a web upload all take the same
+  /// route — on web there is no filesystem path to open.
+  Future<Map<String, dynamic>> postFile(
+    String path, {
+    required Uint8List bytes,
+    required String filename,
+    String field = 'file',
+    Map<String, dynamic>? fields,
+    CancelToken? cancelToken,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    return _guard(() async {
+      final form = FormData.fromMap({
+        ...?fields,
+        field: MultipartFile.fromBytes(bytes, filename: filename),
+      });
+
+      final response = await _dio.post<dynamic>(
+        path,
+        data: form,
+        cancelToken: cancelToken,
+        onSendProgress: onProgress,
+        // Vision and PDF pipelines are slower than a JSON read, so the default
+        // receive timeout would abort a perfectly healthy extraction.
+        options: Options(
+          contentType: 'multipart/form-data',
+          receiveTimeout: AppConfig.uploadTimeout,
+        ),
+      );
+      return _asJsonObject(response.data);
+    });
+  }
+
   static Map<String, dynamic> _asJsonObject(Object? data) {
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return data.cast<String, dynamic>();

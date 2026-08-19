@@ -128,6 +128,220 @@ class MockFixtures {
         'period_label': 'July 2026',
       };
 
+  /// Twelve months of meter-versus-bill evidence.
+  ///
+  /// The story is deliberately the common real one: the DISCOM credits
+  /// correctly for most of the year, then a meter-reading entry drifts and
+  /// three recent cycles come up short — enough to cross a dispute threshold
+  /// without looking like every month is broken, which would read as a bug in
+  /// the app rather than a billing error.
+  static List<Map<String, dynamic>> auditLedger() {
+    final now = DateTime.now();
+
+    // meter export, billed credit, expected physics yield.
+    const rows = <List<double>>[
+      [128.0, 128.0, 131.0],
+      [142.0, 142.0, 145.0],
+      [155.0, 155.0, 158.0],
+      [168.0, 168.0, 170.0],
+      [174.0, 174.0, 176.0],
+      [161.0, 161.0, 164.0],
+      [118.0, 118.0, 121.0],
+      [96.0, 96.0, 99.0],
+      [104.0, 104.0, 107.0],
+      // The drift begins — physics still agrees with the meter, so the gap is
+      // the utility's, not the roof's.
+      [126.0, 114.0, 129.0],
+      [138.0, 121.0, 141.0],
+      [120.0, 105.0, 123.0],
+    ];
+
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+
+    return List.generate(rows.length, (i) {
+      // i == 0 is the oldest of the twelve; the newest is last month.
+      final monthsBack = rows.length - i;
+      final start = DateTime(now.year, now.month - monthsBack, 1);
+      final meter = rows[i][0];
+      final billed = rows[i][1];
+      final expected = rows[i][2];
+      final gap = meter - billed;
+      final underCredited = gap > 0.05;
+
+      return {
+        'id': 'ledger_${start.year}_${start.month.toString().padLeft(2, '0')}',
+        'period_start': _isoDate(start),
+        'period_label': '${monthNames[start.month - 1]} ${start.year}',
+        'meter_export_kwh': meter,
+        'billed_credit_kwh': billed,
+        'expected_yield_kwh': expected,
+        'tariff_inr': 6.5,
+        'status': underCredited ? 'UNDER_CREDITED' : 'MATCHED',
+        'anomaly_class': underCredited ? 'DISCOM_BILLING_ERROR' : 'NONE',
+        'meter_photo_url': 'https://example.invalid/evidence/meter_$monthsBack.jpg',
+        'bill_document_url': 'https://example.invalid/evidence/bill_$monthsBack.pdf',
+        'captured_at': _isoTimestamp(
+          DateTime(start.year, start.month, 2, 9, 14).toUtc(),
+        ),
+        'consumer_account_no': '11-223-4455-6677',
+      };
+    });
+  }
+
+  static Map<String, dynamic> audit() {
+    final ledger = auditLedger();
+
+    final under = ledger.where((r) {
+      final gap = (r['meter_export_kwh'] as double) -
+          (r['billed_credit_kwh'] as double);
+      return gap > 0.05;
+    }).toList();
+
+    final totalKwh = under.fold<double>(
+      0,
+      (sum, r) =>
+          sum +
+          (r['meter_export_kwh'] as double) -
+          (r['billed_credit_kwh'] as double),
+    );
+
+    return {
+      'agent_type': 'advocate',
+      'status': under.isEmpty ? 'verified' : 'discrepancy',
+      'recoverable_inr': double.parse((totalKwh * 6.5).toStringAsFixed(2)),
+      'under_credited_months': under.length,
+      'total_discrepancy_kwh': double.parse(totalKwh.toStringAsFixed(1)),
+      'dispute_ready': under.length >= 2,
+      'dispute_threshold_months': 2,
+      'latest_anomaly_class':
+          under.isEmpty ? 'NONE' : 'DISCOM_BILLING_ERROR',
+      'discom_name': 'TANGEDCO',
+      'consumer_account_no': '11-223-4455-6677',
+      'capacity_kw': 5.0,
+      'tariff_inr': 6.5,
+      'generated_at': _isoTimestamp(DateTime.now().toUtc()),
+      'entries': ledger,
+    };
+  }
+
+  /// What the OCR pipeline returns for a meter photograph.
+  ///
+  /// Confidence sits just below the "ask the user to check" threshold on
+  /// purpose, so the demo exercises the correction path rather than the happy
+  /// one — seven-segment misreads are the normal case, not the exception.
+  static Map<String, dynamic> meterExtraction() => {
+        'kind': 'meter_photo',
+        'export_kwh': 132.4,
+        'import_kwh': 486.2,
+        'confidence': 0.78,
+        'captured_at': _isoTimestamp(DateTime.now().toUtc()),
+        'preview_url': 'https://example.invalid/evidence/meter_latest.jpg',
+        'warning': 'Glare on the display — please confirm the export reading.',
+      };
+
+  /// What the document parser returns for a DISCOM bill.
+  static Map<String, dynamic> billExtraction() {
+    final now = DateTime.now();
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+    final prev = DateTime(now.year, now.month - 1, 1);
+
+    return {
+      'kind': 'bill_document',
+      'consumer_account_no': '11-223-4455-6677',
+      'period_label': '${monthNames[prev.month - 1]} ${prev.year}',
+      'billing_cycle': 'Bi-monthly',
+      'credited_kwh': 105.0,
+      'billed_import_kwh': 318.0,
+      'net_billed_kwh': 213.0,
+      'tariff_inr': 6.5,
+      'confidence': 0.96,
+      'preview_url': 'https://example.invalid/evidence/bill_latest.pdf',
+    };
+  }
+
+  static Map<String, dynamic> petition() {
+    final summary = audit();
+    final entries = (summary['entries'] as List).cast<Map<String, dynamic>>();
+    final disputable = entries
+        .where((r) => r['status'] == 'UNDER_CREDITED')
+        .toList();
+
+    final kwh = disputable.fold<double>(
+      0,
+      (s, r) =>
+          s +
+          (r['meter_export_kwh'] as double) -
+          (r['billed_credit_kwh'] as double),
+    );
+
+    return {
+      'id': 'petition_draft_01',
+      'reference_no': 'CGRF/TN/2026/00417',
+      'generated_at': _isoTimestamp(DateTime.now().toUtc()),
+      'claimed_kwh': double.parse(kwh.toStringAsFixed(1)),
+      'claimed_inr': double.parse((kwh * 6.5).toStringAsFixed(2)),
+      'periods_covered':
+          disputable.map((r) => r['period_label'] as String).toList(),
+      'forum_name': 'Consumer Grievance Redressal Forum — TANGEDCO, Coimbatore',
+      'portal_url': 'https://www.tnebnet.org/awp/grievance',
+      'pdf_url': 'https://example.invalid/petitions/draft_01.pdf',
+      'legal_basis': [
+        'Section 42(5), Electricity Act, 2003 — constitution of the forum and '
+            'the consumer\'s right to redressal of grievances.',
+        'TNERC (Grid Interactive Solar PV Energy Generating Systems) '
+            'Regulations — settlement of exported energy credits.',
+        'Section 62(6), Electricity Act, 2003 — refund with interest where a '
+            'licensee has recovered in excess of the approved tariff.',
+      ],
+      'attachments': [
+        {
+          'label': 'Net-meter photographs with EXIF timestamps',
+          'is_present': true,
+          'detail': '${disputable.length} readings, capture times verified',
+        },
+        {
+          'label': 'DISCOM bill copies for the disputed cycles',
+          'is_present': true,
+          'detail': '${disputable.length} PDF documents',
+        },
+        {
+          'label': '12-month meter-versus-bill audit table',
+          'is_present': true,
+          'detail': 'Generated ${_isoDate(DateTime.now())}',
+        },
+        {
+          'label': 'Physics-simulated generation report',
+          'is_present': true,
+          'detail': 'pvlib digital twin, 5 kW system',
+        },
+      ],
+      'preview_text':
+          'To the Consumer Grievance Redressal Forum, TANGEDCO — Coimbatore.\n\n'
+              'I am a registered rooftop solar prosumer under consumer account '
+              '11-223-4455-6677, operating a 5 kW grid-connected system with an '
+              'approved net-metering arrangement.\n\n'
+              'On verification of my bi-directional meter readings against the '
+              'export credits shown on the bills issued to me, the units credited '
+              'fall short of the units actually exported for '
+              '${disputable.length} consecutive billing cycles. The shortfall '
+              'totals ${kwh.toStringAsFixed(1)} kWh, valued at '
+              '₹${(kwh * 6.5).toStringAsFixed(2)} at the applicable tariff.\n\n'
+              'Independent simulation of expected generation for the same periods '
+              'is consistent with the meter readings, which establishes that the '
+              'shortfall arises in the billing record and not in the generating '
+              'system.\n\n'
+              'I request retroactive adjustment of the shortfall credit, together '
+              'with interest for the period of delay, and correction of the '
+              'meter-reading entry process that gave rise to it.',
+    };
+  }
+
   static List<Map<String, dynamic>> alerts() {
     final now = DateTime.now().toUtc();
     return [

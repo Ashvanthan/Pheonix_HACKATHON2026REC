@@ -246,6 +246,276 @@ class AppLocalizationsTa extends AppLocalizations {
       'கட்டணப் பதிவைச் சேர்த்தால் உதவியாளர் அதைச் சரிபார்ப்பார்.';
 
   @override
+  String get auditTitle => 'கட்டண தணிக்கை';
+
+  @override
+  String get auditSubtitle =>
+      'உங்கள் மீட்டர் அளவீடுகள், ஒவ்வொரு பில்லுடனும் ஒப்பிடப்பட்டவை';
+
+  @override
+  String get auditRecoverable => 'திரும்பப் பெறத்தக்கது';
+
+  @override
+  String get auditRecoverableHint =>
+      'இதுவரை தணிக்கை செய்யப்பட்ட அனைத்து மாதங்களிலும் விடுபட்ட வரவு';
+
+  @override
+  String get auditMeterExport => 'உங்கள் மீட்டர்';
+
+  @override
+  String get auditBilledCredit => 'வழங்கிய வரவு';
+
+  @override
+  String get auditExpectedYield => 'இயற்பியல் கணிப்பு';
+
+  @override
+  String get auditDiscrepancy => 'பற்றாக்குறை';
+
+  @override
+  String get auditFinancialLoss => 'மதிப்பு';
+
+  @override
+  String auditMonthsShort(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாதங்கள் பற்றாக்குறை',
+      one: '1 மாதம் பற்றாக்குறை',
+      zero: 'பற்றாக்குறை மாதங்கள் இல்லை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get auditHealthBalanced => 'சமநிலை';
+
+  @override
+  String get auditHealthLogged => 'வேறுபாடு பதிவாகியுள்ளது';
+
+  @override
+  String get auditHealthDisputeReady => 'மனு தயார்';
+
+  @override
+  String get auditLedgerTitle => 'ஆதாரப் பதிவேடு';
+
+  @override
+  String get auditLedgerSubtitle => 'ஒவ்வொரு கட்டண சுழற்சிக்கும் ஒரு வரிசை';
+
+  @override
+  String get auditChartTitle => 'மீட்டர் மற்றும் பில்';
+
+  @override
+  String get auditChartLegendMeter => 'மீட்டர் ஏற்றுமதி';
+
+  @override
+  String get auditChartLegendBilled => 'மின்வாரிய வரவு';
+
+  @override
+  String get auditEmpty => 'இதுவரை ஆதாரம் எதுவும் பதிவாகவில்லை.';
+
+  @override
+  String get auditEmptyBody =>
+      'உங்கள் நெட் மீட்டரைப் புகைப்படம் எடுத்து, ஒரு பில்லைப் பதிவேற்றுங்கள். இரண்டும் வந்தவுடன் ஒவ்வொரு மாதமும் தானாகச் சரிபார்க்கப்படும்.';
+
+  @override
+  String get auditAddEvidence => 'ஆதாரம் சேர்';
+
+  @override
+  String auditThreshold(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மாதங்கள் பற்றாக்குறை ஏற்பட்டால் மனு வழங்கப்படும்.',
+      one: '1 மாதம் பற்றாக்குறை ஏற்பட்டால் மனு வழங்கப்படும்.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditSystemLine(String capacity, String discom) {
+    return '$capacity kW கூரை சூரிய மின்சாரம் · $discom · தணிக்கை இயங்குகிறது';
+  }
+
+  @override
+  String get ledgerStatusMatched => 'பொருந்தியது';
+
+  @override
+  String get ledgerStatusUnderCredited => 'குறைவாக வரவு';
+
+  @override
+  String get ledgerStatusDisputeFiled => 'மனு தாக்கல்';
+
+  @override
+  String get ledgerStatusAwaiting => 'ஆதாரம் எதிர்பார்ப்பு';
+
+  @override
+  String get anomalyBillingError => 'கட்டணப் பிழை';
+
+  @override
+  String get anomalyBillingErrorBody =>
+      'உங்கள் அமைப்பு இயல்பாக மின்சாரம் உற்பத்தி செய்தது, மீட்டரும் ஏற்றுமதியைப் பதிவு செய்தது; ஆனால் பில்லில் குறைவாகவே வரவு வைக்கப்பட்டுள்ளது. இதைச் சரிசெய்ய வேண்டியது மின்வாரியம்.';
+
+  @override
+  String get anomalyHardwareFault => 'இன்வெர்ட்டரைச் சரிபார்க்கவும்';
+
+  @override
+  String get anomalyHardwareFaultBody =>
+      'சூரிய ஒளி இருந்தும் மீட்டரில் ஏற்றுமதி பதிவாகவில்லை. இது கட்டணப் பிழை அல்ல, உங்கள் பக்கத்தில் ஏற்பட்ட கோளாறு எனத் தெரிகிறது.';
+
+  @override
+  String get anomalyMeterDefect => 'மீட்டர் அளவீடு தவறாகத் தெரிகிறது';
+
+  @override
+  String get anomalyMeterDefectBody =>
+      'இந்த அளவீட்டை அந்தக் காலத்தின் வானிலையுடன் பொருத்த முடியவில்லை. மனு தாக்கல் செய்வதற்கு முன் மீட்டரைச் சோதிக்கக் கோருங்கள்.';
+
+  @override
+  String get anomalyNone => 'மனு தேவையில்லை';
+
+  @override
+  String get anomalyNoneBody =>
+      'இந்தச் சுழற்சிக்கு மீட்டரும் பில்லும் ஒத்துப்போகின்றன.';
+
+  @override
+  String get ingestTitle => 'ஆதாரம் சேர்';
+
+  @override
+  String get ingestTabMeter => 'மீட்டரை ஸ்கேன் செய்';
+
+  @override
+  String get ingestTabBill => 'பில்லைப் பதிவேற்று';
+
+  @override
+  String get ingestMeterPrompt => 'மீட்டர் திரையைப் புகைப்படம் எடுங்கள்';
+
+  @override
+  String get ingestMeterHint =>
+      'இலக்கங்களை சட்டத்திற்குள் வையுங்கள். அசையாமல் பிடியுங்கள் — தவறான வாசிப்புக்கு ஒளிப்பிரதிபலிப்பே பொதுவான காரணம்.';
+
+  @override
+  String get ingestBillPrompt =>
+      'உங்கள் மின்சாரக் கட்டணப் பில்லைப் பதிவேற்றுங்கள்';
+
+  @override
+  String get ingestBillHint =>
+      'PDF, PNG அல்லது JPG. ஏற்றுமதி வரவு வரியையே நாங்கள் படிக்கிறோம்.';
+
+  @override
+  String get ingestTakePhoto => 'புகைப்படம் எடு';
+
+  @override
+  String get ingestChooseImage => 'படத்தைத் தேர்ந்தெடு';
+
+  @override
+  String get ingestChooseFile => 'கோப்பைத் தேர்ந்தெடு';
+
+  @override
+  String get ingestReading => 'திரையைப் படிக்கிறது…';
+
+  @override
+  String get ingestParsing => 'பில்லைப் படிக்கிறது…';
+
+  @override
+  String get ingestExtractedExport => 'ஏற்றுமதி யூனிட்கள்';
+
+  @override
+  String get ingestExtractedCredit => 'வரவு யூனிட்கள்';
+
+  @override
+  String get ingestConfirmTitle => 'இந்த அளவீட்டைச் சரிபாருங்கள்';
+
+  @override
+  String get ingestConfirmBody =>
+      'புகைப்படத்துடன் ஒப்பிடுங்கள். இலக்கங்கள் தவறாக இருந்தால் திருத்துங்கள்.';
+
+  @override
+  String get ingestLowConfidence =>
+      'சில இலக்கங்கள் தெளிவாகத் தெரியவில்லை — உறுதிப்படுத்துங்கள்.';
+
+  @override
+  String get ingestPeriodLabel => 'கட்டண சுழற்சி';
+
+  @override
+  String get ingestPeriodHint => 'எ.கா. ஜூலை 2026';
+
+  @override
+  String get ingestSave => 'பதிவேட்டில் சேமி';
+
+  @override
+  String get ingestSaved => 'உங்கள் பதிவேட்டில் சேமிக்கப்பட்டது';
+
+  @override
+  String get ingestRetake => 'மீண்டும் எடு';
+
+  @override
+  String get ingestReplace => 'வேறொன்றைத் தேர்ந்தெடு';
+
+  @override
+  String get ingestNeedsPeriod =>
+      'இது எந்தக் கட்டண சுழற்சிக்கு உரியது எனத் தட்டச்சு செய்யுங்கள்.';
+
+  @override
+  String get ingestAccountNo => 'கணக்கு எண்';
+
+  @override
+  String get petitionTitle => 'CGRF மனு';
+
+  @override
+  String get petitionSubtitle =>
+      'உங்கள் பதிவேட்டிலிருந்து நிரப்பப்பட்ட முறையான குறைதீர் மனு';
+
+  @override
+  String get petitionGenerate => 'மனுவைத் தயார் செய்';
+
+  @override
+  String get petitionGenerating => 'உங்கள் மனு தயாராகிறது…';
+
+  @override
+  String get petitionClaimed => 'கோரப்படுவது';
+
+  @override
+  String get petitionPeriods => 'உள்ளடக்கிய சுழற்சிகள்';
+
+  @override
+  String get petitionForum => 'தாக்கல் செய்யப்படுவது';
+
+  @override
+  String get petitionLegalBasis => 'சட்ட அடிப்படை';
+
+  @override
+  String get petitionAttachments => 'இணைக்கப்பட்ட ஆதாரங்கள்';
+
+  @override
+  String get petitionPreview => 'தாக்கல் செய்யப்படுவதன் விவரம்';
+
+  @override
+  String get petitionDownload => 'PDF பதிவிறக்கு';
+
+  @override
+  String get petitionSubmit => 'குறைதீர் தளத்தில் சமர்ப்பி';
+
+  @override
+  String get petitionSubmitted => 'மனு தாக்கல் செய்யப்பட்டது';
+
+  @override
+  String get petitionSubmittedBody =>
+      'உங்கள் குறிப்பு எண்ணைப் பாதுகாத்து வையுங்கள். சட்டப்படி நிர்ணயிக்கப்பட்ட காலத்திற்குள் மன்றம் பதிலளிக்க வேண்டும்.';
+
+  @override
+  String get petitionReference => 'குறிப்பு எண்';
+
+  @override
+  String get petitionNotReady => 'இன்னும் போதிய ஆதாரம் இல்லை';
+
+  @override
+  String get petitionNotReadyBody =>
+      'தாக்கல் செய்வதற்கு முன் குறைந்தது இரண்டு பற்றாக்குறை சுழற்சிகளைப் பதிவு செய்யுங்கள். ஒரே மாதப் பிரச்சினையை மின்வாரியத்திடம் நேரடியாகக் கேட்பதே விரைவானது.';
+
+  @override
+  String get petitionDisclaimer =>
+      'தாக்கல் செய்வதற்கு முன் ஒவ்வொரு எண்ணையும் சரிபாருங்கள். இதை உங்கள் பெயரிலேயே சமர்ப்பிக்கிறீர்கள்.';
+
+  @override
   String get alertsTitle => 'எச்சரிக்கைகள்';
 
   @override

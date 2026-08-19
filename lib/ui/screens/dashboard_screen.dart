@@ -533,22 +533,34 @@ class _ForecastSummaryCard extends StatelessWidget {
   }
 }
 
-class _AdvocateSummaryCard extends StatelessWidget {
+class _AdvocateSummaryCard extends ConsumerWidget {
   const _AdvocateSummaryCard({required this.result, required this.l10n});
 
   final AdvocateResult result;
   final AppLocalizations l10n;
 
   @override
-  Widget build(BuildContext context) {
-    final style = StatusStyle.forAdvocate(result.status);
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Prefer the rolling audit position when it has loaded: the card opens the
+    // audit screen, and a single month's impact beside a lifetime total would
+    // read as two different answers to the same question. The single-cycle
+    // result stays as the fallback so the card is never blank.
+    final audit = ref.watch(auditProvider).valueOrNull;
+
+    final style = StatusStyle.forAdvocate(audit?.status ?? result.status);
+    final amount = audit?.recoverableInr ?? result.financialImpactInr;
+    final isShort = audit != null
+        ? audit.underCreditedMonths > 0
+        : result.hasDiscrepancy;
 
     return _AgentSummaryCard(
       icon: Icons.receipt_long_rounded,
-      title: l10n.advocateTitle,
+      title: audit != null ? l10n.auditTitle : l10n.advocateTitle,
       accent: style.color,
       chip: StatusChip(
-        label: l10n.advocateStatusLabel(result.status),
+        label: audit != null && audit.disputeReady
+            ? l10n.auditHealthDisputeReady
+            : l10n.advocateStatusLabel(audit?.status ?? result.status),
         style: style,
         compact: true,
       ),
@@ -557,15 +569,17 @@ class _AdvocateSummaryCard extends StatelessWidget {
         textBaseline: TextBaseline.alphabetic,
         children: [
           Text(
-            Fmt.inr(result.financialImpactInr),
+            Fmt.inr(amount),
             style: AppText.metric.copyWith(
-              color: result.hasDiscrepancy ? style.color : AppColors.textPrimary,
+              color: isShort ? style.color : AppColors.textPrimary,
             ),
           ),
         ],
       ),
-      detail: '${l10n.advocateDifference}: '
-          '${Fmt.kwh(result.differenceKwh)} ${l10n.unitKwh}',
+      detail: audit != null
+          ? l10n.auditMonthsShort(audit.underCreditedMonths)
+          : '${l10n.advocateDifference}: '
+              '${Fmt.kwh(result.differenceKwh)} ${l10n.unitKwh}',
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const AdvocateScreen()),
       ),

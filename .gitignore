@@ -31,6 +31,9 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+# The Gradle config redirects plugin module output here, which /build/ above
+# does not match since it is anchored to the repository root.
+/android/build/
 /coverage/
 
 # Symbolication related

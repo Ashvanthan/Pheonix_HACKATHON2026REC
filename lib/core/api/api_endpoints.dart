@@ -17,6 +17,28 @@ class ApiEndpoints {
   static const String advocateCurrent = '/advocate/current';
   static const String advocateAnalyze = '/advocate/analyze';
 
+  // ── Forensic billing audit ─────────────────────────────────────────────
+  // Extensions to Agent 2 for the meter-versus-bill audit trail. These are
+  // additive: the Section 9 paths above keep their published behaviour.
+
+  /// Rolling audit position plus the 12-month ledger.
+  static const String advocateAudit = '/advocate/audit';
+
+  /// Submits a net-meter photograph for OCR extraction.
+  static const String advocateScanMeter = '/advocate/ingest/meter';
+
+  /// Submits a DISCOM bill (PDF or image) for key-value extraction.
+  static const String advocateParseBill = '/advocate/ingest/bill';
+
+  /// Commits a confirmed reading to the ledger.
+  static const String advocateLedgerEntry = '/advocate/ledger';
+
+  /// Generates the CGRF petition for the currently disputable cycles.
+  static const String advocatePetition = '/advocate/petition';
+
+  /// Marks a generated petition as filed.
+  static const String advocatePetitionSubmit = '/advocate/petition/submit';
+
   static const String alerts = '/alerts';
 
   static const String reportsWeekly = '/reports/weekly';

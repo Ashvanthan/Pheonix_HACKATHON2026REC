@@ -80,7 +80,9 @@ final solarRepositoryProvider = Provider<SolarRepository>((ref) {
     if (kDebugMode) {
       debugPrint('[solarnexus] serving mock fixtures');
     }
-    return const MockSolarRepository();
+    // Not const: the mock repository holds session state so a reading committed
+    // during a demo survives to the next screen.
+    return MockSolarRepository();
   }
   return ApiSolarRepository(ref.watch(apiClientProvider));
 });

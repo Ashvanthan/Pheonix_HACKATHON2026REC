@@ -41,6 +41,11 @@ class AppConfig {
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 20);
 
+  /// Ingestion uploads run OCR or PDF parsing server-side, which takes longer
+  /// than a JSON read. Aborting one of those at 20s would fail requests that
+  /// were about to succeed.
+  static const Duration uploadTimeout = Duration(seconds: 60);
+
   static const String apiVersionPrefix = '/api/v1';
 
   static const String appVersion = '0.1.0';

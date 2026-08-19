@@ -542,6 +542,474 @@ abstract class AppLocalizations {
   /// **'Add a billing record and the advocate agent will check it.'**
   String get advocateEmptyBody;
 
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing audit'**
+  String get auditTitle;
+
+  /// No description provided for @auditSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meter readings, checked against every bill'**
+  String get auditSubtitle;
+
+  /// No description provided for @auditRecoverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recoverable'**
+  String get auditRecoverable;
+
+  /// No description provided for @auditRecoverableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing credit across every month audited so far'**
+  String get auditRecoverableHint;
+
+  /// No description provided for @auditMeterExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meter'**
+  String get auditMeterExport;
+
+  /// No description provided for @auditBilledCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'They credited'**
+  String get auditBilledCredit;
+
+  /// No description provided for @auditExpectedYield.
+  ///
+  /// In en, this message translates to:
+  /// **'Physics says'**
+  String get auditExpectedYield;
+
+  /// No description provided for @auditDiscrepancy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortfall'**
+  String get auditDiscrepancy;
+
+  /// No description provided for @auditFinancialLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth'**
+  String get auditFinancialLoss;
+
+  /// No description provided for @auditMonthsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No months short} =1{1 month short} other{{count} months short}}'**
+  String auditMonthsShort(int count);
+
+  /// No description provided for @auditHealthBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get auditHealthBalanced;
+
+  /// No description provided for @auditHealthLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Discrepancy logged'**
+  String get auditHealthLogged;
+
+  /// No description provided for @auditHealthDisputeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute ready'**
+  String get auditHealthDisputeReady;
+
+  /// No description provided for @auditLedgerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence ledger'**
+  String get auditLedgerTitle;
+
+  /// No description provided for @auditLedgerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One row per billing cycle'**
+  String get auditLedgerSubtitle;
+
+  /// No description provided for @auditChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter against bill'**
+  String get auditChartTitle;
+
+  /// No description provided for @auditChartLegendMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter export'**
+  String get auditChartLegendMeter;
+
+  /// No description provided for @auditChartLegendBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'DISCOM credit'**
+  String get auditChartLegendBilled;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No evidence logged yet.'**
+  String get auditEmpty;
+
+  /// No description provided for @auditEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph your net meter and upload a bill. Once both are in, every month is checked automatically.'**
+  String get auditEmptyBody;
+
+  /// No description provided for @auditAddEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Add evidence'**
+  String get auditAddEvidence;
+
+  /// No description provided for @auditThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{A petition is offered once 1 month is short.} other{A petition is offered once {count} months are short.}}'**
+  String auditThreshold(int count);
+
+  /// No description provided for @auditSystemLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{capacity} kW rooftop solar · {discom} · Active audit'**
+  String auditSystemLine(String capacity, String discom);
+
+  /// No description provided for @ledgerStatusMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched'**
+  String get ledgerStatusMatched;
+
+  /// No description provided for @ledgerStatusUnderCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Under-credited'**
+  String get ledgerStatusUnderCredited;
+
+  /// No description provided for @ledgerStatusDisputeFiled.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispute filed'**
+  String get ledgerStatusDisputeFiled;
+
+  /// No description provided for @ledgerStatusAwaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting evidence'**
+  String get ledgerStatusAwaiting;
+
+  /// No description provided for @anomalyBillingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing error'**
+  String get anomalyBillingError;
+
+  /// No description provided for @anomalyBillingErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your system generated normally and the meter recorded the export, but the bill credited less. This is the DISCOM\'s to correct.'**
+  String get anomalyBillingErrorBody;
+
+  /// No description provided for @anomalyHardwareFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inverter'**
+  String get anomalyHardwareFault;
+
+  /// No description provided for @anomalyHardwareFaultBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There was sunlight, but the meter recorded no export. That points to a trip or a fault on your side, not a billing mistake.'**
+  String get anomalyHardwareFaultBody;
+
+  /// No description provided for @anomalyMeterDefect.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter reading looks wrong'**
+  String get anomalyMeterDefect;
+
+  /// No description provided for @anomalyMeterDefectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This reading cannot be reconciled with the weather for the period. Ask for the meter to be tested before filing anything.'**
+  String get anomalyMeterDefectBody;
+
+  /// No description provided for @anomalyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to dispute'**
+  String get anomalyNone;
+
+  /// No description provided for @anomalyNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter and bill agree for this cycle.'**
+  String get anomalyNoneBody;
+
+  /// No description provided for @ingestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add evidence'**
+  String get ingestTitle;
+
+  /// No description provided for @ingestTabMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan net meter'**
+  String get ingestTabMeter;
+
+  /// No description provided for @ingestTabBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload bill'**
+  String get ingestTabBill;
+
+  /// No description provided for @ingestMeterPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph the meter display'**
+  String get ingestMeterPrompt;
+
+  /// No description provided for @ingestMeterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the digits inside the frame. Hold steady — glare is the usual cause of a misread.'**
+  String get ingestMeterHint;
+
+  /// No description provided for @ingestBillPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your electricity bill'**
+  String get ingestBillPrompt;
+
+  /// No description provided for @ingestBillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, PNG or JPG. The export credit line is what we read.'**
+  String get ingestBillHint;
+
+  /// No description provided for @ingestTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get ingestTakePhoto;
+
+  /// No description provided for @ingestChooseImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get ingestChooseImage;
+
+  /// No description provided for @ingestChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get ingestChooseFile;
+
+  /// No description provided for @ingestReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the display…'**
+  String get ingestReading;
+
+  /// No description provided for @ingestParsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the bill…'**
+  String get ingestParsing;
+
+  /// No description provided for @ingestExtractedExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported units'**
+  String get ingestExtractedExport;
+
+  /// No description provided for @ingestExtractedCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credited units'**
+  String get ingestExtractedCredit;
+
+  /// No description provided for @ingestConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this reading'**
+  String get ingestConfirmTitle;
+
+  /// No description provided for @ingestConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare it against the photo. Correct it if the digits are wrong.'**
+  String get ingestConfirmBody;
+
+  /// No description provided for @ingestLowConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Some digits were unclear — please confirm.'**
+  String get ingestLowConfidence;
+
+  /// No description provided for @ingestPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing cycle'**
+  String get ingestPeriodLabel;
+
+  /// No description provided for @ingestPeriodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. July 2026'**
+  String get ingestPeriodHint;
+
+  /// No description provided for @ingestSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to ledger'**
+  String get ingestSave;
+
+  /// No description provided for @ingestSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your ledger'**
+  String get ingestSaved;
+
+  /// No description provided for @ingestRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get ingestRetake;
+
+  /// No description provided for @ingestReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another'**
+  String get ingestReplace;
+
+  /// No description provided for @ingestNeedsPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the billing cycle this belongs to.'**
+  String get ingestNeedsPeriod;
+
+  /// No description provided for @ingestAccountNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Account no.'**
+  String get ingestAccountNo;
+
+  /// No description provided for @petitionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CGRF petition'**
+  String get petitionTitle;
+
+  /// No description provided for @petitionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A formal grievance, filled in from your ledger'**
+  String get petitionSubtitle;
+
+  /// No description provided for @petitionGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare petition'**
+  String get petitionGenerate;
+
+  /// No description provided for @petitionGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Assembling your petition…'**
+  String get petitionGenerating;
+
+  /// No description provided for @petitionClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Claiming'**
+  String get petitionClaimed;
+
+  /// No description provided for @petitionPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles covered'**
+  String get petitionPeriods;
+
+  /// No description provided for @petitionForum.
+  ///
+  /// In en, this message translates to:
+  /// **'Filing with'**
+  String get petitionForum;
+
+  /// No description provided for @petitionLegalBasis.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal basis'**
+  String get petitionLegalBasis;
+
+  /// No description provided for @petitionAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Attached evidence'**
+  String get petitionAttachments;
+
+  /// No description provided for @petitionPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'What will be filed'**
+  String get petitionPreview;
+
+  /// No description provided for @petitionDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get petitionDownload;
+
+  /// No description provided for @petitionSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit to grievance portal'**
+  String get petitionSubmit;
+
+  /// No description provided for @petitionSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Petition filed'**
+  String get petitionSubmitted;
+
+  /// No description provided for @petitionSubmittedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your reference number. The forum must respond within the statutory period.'**
+  String get petitionSubmittedBody;
+
+  /// No description provided for @petitionReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get petitionReference;
+
+  /// No description provided for @petitionNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough evidence yet'**
+  String get petitionNotReady;
+
+  /// No description provided for @petitionNotReadyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Log at least two under-credited cycles before filing. A single month is usually settled faster by asking the DISCOM directly.'**
+  String get petitionNotReadyBody;
+
+  /// No description provided for @petitionDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Review every figure before filing. You are submitting this in your own name.'**
+  String get petitionDisclaimer;
+
   /// No description provided for @alertsTitle.
   ///
   /// In en, this message translates to:

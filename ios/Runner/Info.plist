@@ -16,6 +16,10 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>solar_nexus</string>
+	<key>NSCameraUsageDescription</key>
+	<string>SolarNexus uses the camera to photograph your net meter display, which is the evidence behind your billing audit.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SolarNexus needs access to your photos so you can attach an existing meter photograph or a scanned bill to your audit.</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

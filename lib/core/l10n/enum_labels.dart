@@ -72,6 +72,50 @@ extension EnumLabels on AppLocalizations {
     }
   }
 
+  String ledgerStatusLabel(LedgerStatus status) {
+    switch (status) {
+      case LedgerStatus.matched:
+        return ledgerStatusMatched;
+      case LedgerStatus.underCredited:
+        return ledgerStatusUnderCredited;
+      case LedgerStatus.disputeFiled:
+        return ledgerStatusDisputeFiled;
+      case LedgerStatus.awaitingEvidence:
+        return ledgerStatusAwaiting;
+    }
+  }
+
+  /// The forensic verdict's headline. This is the sentence that decides whether
+  /// the user files a petition or calls an electrician, so it names the
+  /// responsible party plainly.
+  String anomalyLabel(AnomalyClass value) {
+    switch (value) {
+      case AnomalyClass.discomBillingError:
+        return anomalyBillingError;
+      case AnomalyClass.inverterTripOrHardwareFault:
+        return anomalyHardwareFault;
+      case AnomalyClass.meterDefect:
+        return anomalyMeterDefect;
+      case AnomalyClass.none:
+      case AnomalyClass.unknown:
+        return anomalyNone;
+    }
+  }
+
+  String anomalyBody(AnomalyClass value) {
+    switch (value) {
+      case AnomalyClass.discomBillingError:
+        return anomalyBillingErrorBody;
+      case AnomalyClass.inverterTripOrHardwareFault:
+        return anomalyHardwareFaultBody;
+      case AnomalyClass.meterDefect:
+        return anomalyMeterDefectBody;
+      case AnomalyClass.none:
+      case AnomalyClass.unknown:
+        return anomalyNoneBody;
+    }
+  }
+
   String agentLabel(AgentType type) {
     switch (type) {
       case AgentType.performance:

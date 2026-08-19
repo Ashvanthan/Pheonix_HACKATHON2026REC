@@ -1,4 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Photographing the net meter is the primary evidence pathway. The camera
+         is declared as not required so the app still installs on devices
+         without one, where the gallery and file pathways still work. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+
+    <!-- Uploads need the network; the audit is served by the backend. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="solar_nexus"
         android:name="${applicationName}"
@@ -40,6 +49,13 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Android 11+ package visibility: without this, url_launcher cannot
+             see a browser and opening the grievance portal or the petition PDF
+             silently fails. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>
