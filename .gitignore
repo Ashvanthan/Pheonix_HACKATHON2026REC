@@ -49,3 +49,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Backend secrets and Python artifacts. The .env holds the NVIDIA API key and
+# the Firebase credentials path — it must never reach the repository.
+.env
+backend/.env
+__pycache__/
+*.pyc
+.venv/
+*.joblib

@@ -70,8 +70,37 @@ class PerformanceAnalyzeRequest(BaseModel):
     )
 
 
+class LossComponentModel(BaseModel):
+    """One line of the energy-loss breakdown: why energy was lost."""
+
+    cause: PerformanceCause
+    energy_kwh: float
+    financial_inr: float
+    share_pct: float
+    # False for weather and clipping — no action recovers those, and marking
+    # them recoverable would overstate what a clean or a repair is worth.
+    recoverable: bool
+
+
+class PredictionModel(BaseModel):
+    """Tomorrow's outlook: am I going to lose energy, and can I stop it?"""
+
+    expected_generation_kwh: float
+    expected_loss_kwh: float
+    risk_cause: PerformanceCause
+    risk_level: str = Field(..., description='"low" | "medium" | "high"')
+    preventable: bool
+    advice: str
+
+
 class PerformanceResponse(BaseModel):
-    """Stable response contract (Integration Contract §11)."""
+    """Stable response contract (Integration Contract §11).
+
+    Fields above `explanation` are the published contract and must not change.
+    Everything from `explanation` down is additive and optional: the Flutter
+    client ignores JSON keys it does not know, so these enrich the payload
+    without breaking the existing app.
+    """
 
     agent_type: str = "performance"
     status: PerformanceStatus
@@ -85,7 +114,41 @@ class PerformanceResponse(BaseModel):
     financial_loss_inr: float
     recommendation_code: RecommendationCode
     timestamp: datetime
-    model_version: str = "llm-performance-agent-v1"
+    model_version: str = "performance-agent-v2"
+
+    # ── Additive fields (optional; older clients ignore them) ───────────
+    explanation: Optional[str] = Field(
+        default=None,
+        description="Plain-language reason for the verdict. Display only — never parsed.",
+    )
+    loss_breakdown: list[LossComponentModel] = Field(
+        default_factory=list,
+        description="Today's lost energy attributed across causes.",
+    )
+    prediction: Optional[PredictionModel] = Field(
+        default=None, description="Tomorrow's expected generation and loss risk."
+    )
+
+
+class PeriodReportResponse(BaseModel):
+    """Weekly or monthly summary — how the system performed over a window."""
+
+    agent_type: str = "performance"
+    period: str = Field(..., description='"week" | "month"')
+    start: datetime
+    end: datetime
+    total_generation_kwh: float
+    total_loss_kwh: float
+    recoverable_loss_kwh: float
+    financial_loss_inr: float
+    average_performance_score: int = Field(..., ge=0, le=100)
+    best_day: Optional[str] = None
+    worst_day: Optional[str] = None
+    dominant_cause: PerformanceCause
+    breakdown: list[LossComponentModel] = Field(default_factory=list)
+    summary: Optional[str] = Field(
+        default=None, description="Plain-language narrative. Display only."
+    )
 
 
 class ErrorDetail(BaseModel):

@@ -11,6 +11,13 @@ from datetime import datetime, timezone
 import pvlib
 from pvlib.location import Location
 
+# Everything between the module nameplate and the meter that a clean, healthy
+# system still loses: inverter conversion, DC and AC wiring, module mismatch,
+# connectors and light soiling that is never absent in practice. Without this
+# the "expected" figure describes a laboratory, and every real installation
+# looks like it is underperforming.
+SYSTEM_LOSS_FACTOR = 0.86
+
 
 def expected_ac_power_kw(
     *,
@@ -40,25 +47,50 @@ def expected_ac_power_kw(
         clearsky = site.get_clearsky(times=[timestamp])
         ghi_wm2 = float(clearsky["ghi"].iloc[0])
 
+    zenith = float(solar_position["apparent_zenith"].iloc[0])
+
+    # Split GHI into its beam and diffuse parts with the Erbs correlation.
+    #
+    # The previous approximation (DNI = 0.9 * GHI, DHI = 0.1 * GHI) is wrong in
+    # a way that matters: DNI is measured perpendicular to the beam, so at low
+    # sun angles dividing by cos(zenith) inflates it, while a fixed 10% diffuse
+    # share understates the overcast case badly. The result was an expected
+    # power that collapsed near sunrise and sunset, pushing the performance
+    # ratio to its 1.5 ceiling every morning and masking genuine losses.
+    if ghi_wm2 > 0 and zenith < 90:
+        decomposed = pvlib.irradiance.erbs(
+            ghi=ghi_wm2,
+            zenith=zenith,
+            datetime_or_doy=timestamp.timetuple().tm_yday,
+        )
+        dni = float(decomposed["dni"])
+        dhi = float(decomposed["dhi"])
+    else:
+        dni, dhi = 0.0, max(ghi_wm2, 0.0)
+
     poa = pvlib.irradiance.get_total_irradiance(
         surface_tilt=tilt_deg,
         surface_azimuth=azimuth_deg,
-        solar_zenith=solar_position["apparent_zenith"].iloc[0],
-        solar_azimuth=solar_position["azimuth"].iloc[0],
-        dni=max(ghi_wm2 - 0.1 * ghi_wm2, 0),  # coarse DNI approximation from GHI
+        solar_zenith=zenith,
+        solar_azimuth=float(solar_position["azimuth"].iloc[0]),
+        dni=dni,
         ghi=ghi_wm2,
-        dhi=0.1 * ghi_wm2,
+        dhi=dhi,
     )
     poa_global = max(float(poa["poa_global"]), 0.0)
 
     # Standard test conditions reference: 1000 W/m^2 -> rated capacity.
-    # Simple linear scaling plus a small temperature derate.
     irradiance_ratio = poa_global / 1000.0
-    temp_c = ambient_temp_c if ambient_temp_c is not None else 25.0
-    # ~-0.4%/°C above 25°C is a typical crystalline-silicon module coefficient.
-    temp_derate = max(1 + (-0.004) * (temp_c - 25.0), 0.7)
 
-    expected_kw = system_capacity_kw * irradiance_ratio * temp_derate
+    # Cell temperature, not air temperature. Modules in full sun run well above
+    # ambient, and using ambient here would overstate expected output on hot
+    # afternoons — exactly when a real system is derating hardest.
+    ambient = ambient_temp_c if ambient_temp_c is not None else 25.0
+    cell_temp = ambient + 0.030 * poa_global
+    # ~-0.4%/°C above 25°C is a typical crystalline-silicon module coefficient.
+    temp_derate = max(1 + (-0.004) * (cell_temp - 25.0), 0.6)
+
+    expected_kw = system_capacity_kw * irradiance_ratio * temp_derate * SYSTEM_LOSS_FACTOR
     return round(max(expected_kw, 0.0), 3)
 
 

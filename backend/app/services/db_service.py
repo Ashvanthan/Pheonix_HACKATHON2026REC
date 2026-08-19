@@ -27,6 +27,9 @@ from app.schemas.performance import PerformanceResponse
 logger = logging.getLogger(__name__)
 
 COLLECTION = "performance_results"
+# Matches the contract's `pv_readings` table: raw telemetry, kept separate
+# from the agent's conclusions so each can be queried on its own terms.
+TELEMETRY_COLLECTION = "pv_readings"
 
 
 class DBStore:
@@ -41,12 +44,28 @@ class DBStore:
     ) -> list[PerformanceResponse]:
         raise NotImplementedError
 
+    # ── Telemetry trail ─────────────────────────────────────────────────
+    # The diagnosis needs the raw readings, not just past verdicts: deciding
+    # whether a loss is constant or brief means looking at the shape of the
+    # series, which a list of conclusions no longer carries.
+
+    async def save_telemetry(self, system_id: str, sample: dict) -> None:
+        raise NotImplementedError
+
+    async def get_telemetry(self, system_id: str, limit: int = 2000) -> list[dict]:
+        raise NotImplementedError
+
 
 class InMemoryStore(DBStore):
     """Default store until Firebase credentials are provided. Not persistent."""
 
+    # Roughly six weeks of half-hourly daylight samples. Enough for a monthly
+    # report, bounded so a long-running process cannot grow without limit.
+    MAX_TELEMETRY = 4000
+
     def __init__(self) -> None:
         self._data: dict[str, list[PerformanceResponse]] = defaultdict(list)
+        self._telemetry: dict[str, list[dict]] = defaultdict(list)
 
     async def save_performance_result(self, system_id: str, result: PerformanceResponse) -> None:
         self._data[system_id].append(result)
@@ -59,6 +78,15 @@ class InMemoryStore(DBStore):
         self, system_id: str, limit: int = 50
     ) -> list[PerformanceResponse]:
         return list(reversed(self._data.get(system_id, [])))[:limit]
+
+    async def save_telemetry(self, system_id: str, sample: dict) -> None:
+        trail = self._telemetry[system_id]
+        trail.append(sample)
+        if len(trail) > self.MAX_TELEMETRY:
+            del trail[: len(trail) - self.MAX_TELEMETRY]
+
+    async def get_telemetry(self, system_id: str, limit: int = 2000) -> list[dict]:
+        return self._telemetry.get(system_id, [])[-limit:]
 
 
 class FirestoreStore(DBStore):
@@ -110,6 +138,27 @@ class FirestoreStore(DBStore):
             .stream()
         )
         return [PerformanceResponse(**d.to_dict()) for d in docs]
+
+    async def save_telemetry(self, system_id: str, sample: dict) -> None:
+        doc = (
+            self._db.collection(TELEMETRY_COLLECTION)
+            .document(system_id)
+            .collection("samples")
+            .document()
+        )
+        doc.set(sample)
+
+    async def get_telemetry(self, system_id: str, limit: int = 2000) -> list[dict]:
+        docs = (
+            self._db.collection(TELEMETRY_COLLECTION)
+            .document(system_id)
+            .collection("samples")
+            .order_by("timestamp", direction="DESCENDING")
+            .limit(limit)
+            .stream()
+        )
+        # Stored newest-first; the diagnosis engine reads oldest-first.
+        return list(reversed([d.to_dict() for d in docs]))
 
 
 def _build_store() -> DBStore:

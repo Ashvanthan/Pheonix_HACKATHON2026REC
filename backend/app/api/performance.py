@@ -1,17 +1,24 @@
 import logging
 import uuid
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from app.agents import performance_agent
+from app.core.config import settings
 from app.schemas.performance import (
     ErrorDetail,
     ErrorResponse,
+    LossComponentModel,
     PerformanceAnalyzeRequest,
+    PerformanceCause,
+    PeriodReportResponse,
     PerformanceResponse,
 )
+from app.services import analytics_service, llm_service, scheduler_service
 from app.services.db_service import db
+from app.services.diagnosis_service import Reading
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/performance", tags=["performance"])
@@ -22,10 +29,36 @@ def _error(code: str, message: str, status_code: int) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=body.model_dump())
 
 
+def _inverter_limit(system_id: str) -> float | None:
+    """The AC ceiling for a monitored system, so clipping can be recognised."""
+    for profile in scheduler_service.MONITORED_SYSTEMS:
+        if profile.system_id == system_id:
+            return profile.inverter_ac_limit_kw
+    return None
+
+
+def _tariff(system_id: str) -> float:
+    for profile in scheduler_service.MONITORED_SYSTEMS:
+        if profile.system_id == system_id:
+            return profile.tariff_inr
+    return settings.default_tariff_inr
+
+
 @router.post("/analyze", response_model=PerformanceResponse)
 async def analyze_performance(request: PerformanceAnalyzeRequest):
     try:
-        result = await performance_agent.analyze(request)
+        # Supply the stored trail so a manually submitted reading is diagnosed
+        # against the same history the scheduled runs use — otherwise the
+        # constant-versus-brief distinction is unavailable here.
+        history = await db.get_telemetry(request.system_id)
+        causes = [row.get("cause") for row in history if row.get("cause")]
+
+        result = await performance_agent.analyze(
+            request,
+            history=history,
+            diagnosed_causes=causes,
+            inverter_ac_limit_kw=_inverter_limit(request.system_id),
+        )
     except Exception:
         logger.exception("Performance analysis failed")
         return _error(
@@ -53,3 +86,141 @@ async def get_current_performance(system_id: str):
 @router.get("/history", response_model=list[PerformanceResponse])
 async def get_performance_history(system_id: str, limit: int = 50):
     return await db.get_performance_history(system_id, limit=limit)
+
+
+async def _build_period_report(system_id: str, period: str, days: int):
+    """Shared body for the weekly and monthly reports."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    rows = await db.get_telemetry(system_id, limit=4000)
+
+    samples: list[tuple[Reading, PerformanceCause]] = []
+    for row in rows:
+        stamp = row.get("timestamp")
+        if isinstance(stamp, str):
+            try:
+                stamp = datetime.fromisoformat(stamp)
+            except ValueError:
+                continue
+        if stamp is None or stamp < cutoff:
+            continue
+
+        reading = Reading(
+            timestamp=stamp,
+            performance_ratio=float(row.get("performance_ratio") or 0.0),
+            ghi_wm2=float(row.get("ghi_wm2") or 0.0),
+            cloud_cover_pct=float(row.get("cloud_cover_pct") or 0.0),
+            actual_power_kw=float(row.get("actual_power_kw") or 0.0),
+        )
+        try:
+            cause = PerformanceCause(row.get("cause") or "unknown")
+        except ValueError:
+            cause = PerformanceCause.unknown
+        samples.append((reading, cause))
+
+    scores = [
+        int(row["performance_score"])
+        for row in rows
+        if row.get("performance_score") is not None
+    ]
+
+    report = analytics_service.build_report(
+        period=period,
+        samples=samples,
+        scores=scores,
+        tariff_inr=_tariff(system_id),
+    )
+
+    try:
+        summary = await llm_service.write_report_summary(
+            {
+                "period": report.period,
+                "total_generation_kwh": report.total_generation_kwh,
+                "total_loss_kwh": report.total_loss_kwh,
+                "recoverable_loss_kwh": report.recoverable_loss_kwh,
+                "financial_loss_inr": report.financial_loss_inr,
+                "average_performance_score": report.average_performance_score,
+                "dominant_cause": report.dominant_cause.value,
+                "breakdown": [
+                    {
+                        "cause": c.cause.value,
+                        "energy_kwh": c.energy_kwh,
+                        "recoverable": c.recoverable,
+                    }
+                    for c in report.breakdown
+                ],
+            }
+        )
+    except llm_service.LLMServiceError:
+        summary = llm_service.fallback_report_summary(
+            period=report.period,
+            generation_kwh=report.total_generation_kwh,
+            loss_kwh=report.total_loss_kwh,
+            recoverable_kwh=report.recoverable_loss_kwh,
+            financial_loss_inr=report.financial_loss_inr,
+            dominant_cause=report.dominant_cause.value,
+        )
+
+    return PeriodReportResponse(
+        period=report.period,
+        start=report.start,
+        end=report.end,
+        total_generation_kwh=report.total_generation_kwh,
+        total_loss_kwh=report.total_loss_kwh,
+        recoverable_loss_kwh=report.recoverable_loss_kwh,
+        financial_loss_inr=report.financial_loss_inr,
+        average_performance_score=report.average_performance_score,
+        best_day=report.best_day,
+        worst_day=report.worst_day,
+        dominant_cause=report.dominant_cause,
+        breakdown=[
+            LossComponentModel(
+                cause=c.cause,
+                energy_kwh=c.energy_kwh,
+                financial_inr=c.financial_inr,
+                share_pct=c.share_pct,
+                recoverable=c.recoverable,
+            )
+            for c in report.breakdown
+        ],
+        summary=summary,
+    )
+
+
+@router.get("/report/weekly", response_model=PeriodReportResponse)
+async def weekly_report(system_id: str):
+    return await _build_period_report(system_id, "week", days=7)
+
+
+@router.get("/report/monthly", response_model=PeriodReportResponse)
+async def monthly_report(system_id: str):
+    return await _build_period_report(system_id, "month", days=30)
+
+
+@router.post("/run-now", response_model=PerformanceResponse)
+async def run_now(system_id: str):
+    """Force an immediate agent tick instead of waiting for the schedule.
+
+    Exists for demos and debugging — the half-hourly loop is the normal path.
+    """
+    profile = next(
+        (p for p in scheduler_service.MONITORED_SYSTEMS if p.system_id == system_id),
+        None,
+    )
+    if profile is None:
+        return _error(
+            code="UNKNOWN_SYSTEM",
+            message=f"System '{system_id}' is not monitored.",
+            status_code=404,
+        )
+
+    try:
+        await scheduler_service.run_once(profile)
+    except Exception:
+        logger.exception("Manual agent run failed")
+        return _error(
+            code="PERFORMANCE_AGENT_ERROR",
+            message="Could not complete performance analysis.",
+            status_code=503,
+        )
+
+    return await db.get_latest_performance(system_id)

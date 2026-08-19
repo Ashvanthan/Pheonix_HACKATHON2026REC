@@ -15,6 +15,15 @@ class Settings(BaseSettings):
     app_mode: str = "production"  # "production" | "mock"
     default_tariff_inr: float = 6.50
 
+    # Performance Agent cadence. Half-hourly matches typical inverter logging
+    # and is frequent enough that a shadow lasting an hour still shows up in
+    # two readings rather than one.
+    agent_interval_minutes: int = 30
+
+    # Set false to run the API without the background agent (useful for tests
+    # and for pointing the app at a machine that should stay idle).
+    agent_enabled: bool = True
+
     # NVIDIA NIM / Nemotron
     nvidia_api_key: str = ""
     nvidia_api_base_url: str = "https://integrate.api.nvidia.com/v1"
