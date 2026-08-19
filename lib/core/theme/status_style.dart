@@ -1,0 +1,120 @@
+import 'package:flutter/material.dart';
+
+import '../../data/models/enums.dart';
+import 'app_colors.dart';
+
+/// The visual vocabulary for a contract status value.
+///
+/// Every status-bearing widget resolves through here, so `warning` looks
+/// identical whether it came from the Performance agent or the Forecast agent,
+/// and a user learns the colour once.
+class StatusStyle {
+  const StatusStyle({
+    required this.color,
+    required this.icon,
+  });
+
+  final Color color;
+  final IconData icon;
+
+  /// A low-opacity fill of the same hue, for chip and card backgrounds.
+  Color get surface => color.withValues(alpha: 0.14);
+
+  /// A mid-opacity border, for outlining a status card.
+  Color get border => color.withValues(alpha: 0.34);
+
+  static const StatusStyle _normal =
+      StatusStyle(color: AppColors.teal, icon: Icons.check_circle_rounded);
+  static const StatusStyle _warning =
+      StatusStyle(color: AppColors.saffron, icon: Icons.error_rounded);
+  static const StatusStyle _critical =
+      StatusStyle(color: AppColors.coral, icon: Icons.warning_rounded);
+  static const StatusStyle _info =
+      StatusStyle(color: AppColors.sky, icon: Icons.info_rounded);
+
+  static StatusStyle forPerformance(PerformanceStatus status) {
+    switch (status) {
+      case PerformanceStatus.normal:
+        return _normal;
+      case PerformanceStatus.warning:
+        return _warning;
+      case PerformanceStatus.critical:
+        return _critical;
+    }
+  }
+
+  static StatusStyle forForecast(ForecastSeverity severity) {
+    switch (severity) {
+      case ForecastSeverity.info:
+        return _info;
+      case ForecastSeverity.warning:
+        return _warning;
+      case ForecastSeverity.critical:
+        return _critical;
+    }
+  }
+
+  static StatusStyle forAdvocate(AdvocateStatus status) {
+    switch (status) {
+      case AdvocateStatus.verified:
+        return _normal;
+      case AdvocateStatus.discrepancy:
+        return _critical;
+      case AdvocateStatus.needsReview:
+        return _warning;
+    }
+  }
+
+  static StatusStyle forAlert(AlertSeverity severity) {
+    switch (severity) {
+      case AlertSeverity.info:
+        return _info;
+      case AlertSeverity.warning:
+        return _warning;
+      case AlertSeverity.critical:
+        return _critical;
+    }
+  }
+}
+
+/// Icons for each agent, used in alerts and navigation.
+class AgentIcons {
+  const AgentIcons._();
+
+  static IconData forAgent(AgentType type) {
+    switch (type) {
+      case AgentType.performance:
+        return Icons.solar_power_rounded;
+      case AgentType.forecast:
+        return Icons.calendar_month_rounded;
+      case AgentType.advocate:
+        return Icons.receipt_long_rounded;
+      case AgentType.unknown:
+        return Icons.bolt_rounded;
+    }
+  }
+
+  /// Icon for the action a recommendation asks the user to take.
+  static IconData forRecommendation(RecommendationCode code) {
+    switch (code) {
+      case RecommendationCode.cleanPanels:
+        return Icons.cleaning_services_rounded;
+      case RecommendationCode.checkShading:
+        return Icons.filter_drama_rounded;
+      case RecommendationCode.checkInverter:
+        return Icons.electrical_services_rounded;
+      case RecommendationCode.monitor:
+        return Icons.visibility_rounded;
+      case RecommendationCode.prepareBackup:
+        return Icons.battery_charging_full_rounded;
+      case RecommendationCode.reduceUsage:
+        return Icons.trending_down_rounded;
+      case RecommendationCode.reviewBill:
+        return Icons.gavel_rounded;
+      case RecommendationCode.reduceUsageAndPrepareBackup:
+        return Icons.shield_moon_rounded;
+      case RecommendationCode.unknown:
+        return Icons.lightbulb_outline_rounded;
+    }
+  }
+}

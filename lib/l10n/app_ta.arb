@@ -1,0 +1,185 @@
+{
+  "@@locale": "ta",
+
+  "appName": "சோலார்நெக்சஸ்",
+  "appTagline": "உங்கள் மாடி, மூன்று உதவியாளர்களின் கண்காணிப்பில்.",
+
+  "navDashboard": "முகப்பு",
+  "navPerformance": "செயல்திறன்",
+  "navForecast": "முன்னறிவிப்பு",
+  "navAdvocate": "கட்டணம்",
+  "navAlerts": "எச்சரிக்கைகள்",
+  "navSettings": "அமைப்புகள்",
+
+  "actionRetry": "மீண்டும் முயற்சி",
+  "actionRefresh": "புதுப்பி",
+  "actionSignIn": "உள்நுழை",
+  "actionSignOut": "வெளியேறு",
+  "actionSignUp": "கணக்கை உருவாக்கு",
+  "actionContinue": "தொடர்",
+  "actionViewDetails": "விவரங்களைப் பார்",
+  "actionDismiss": "நிராகரி",
+  "actionSeeAll": "அனைத்தையும் பார்",
+
+  "authWelcomeTitle": "உங்கள் மாடி உண்மையில் என்ன செய்கிறது என்பதை அறியுங்கள்.",
+  "authWelcomeBody": "சோலார்நெக்சஸ் உங்கள் உற்பத்தி, கட்டணம் மற்றும் அடுத்த வார வானிலையைச் சரிபார்த்து, என்ன செய்ய வேண்டும் என்று சொல்கிறது.",
+  "authEmail": "மின்னஞ்சல்",
+  "authPassword": "கடவுச்சொல்",
+  "authEmailHint": "you@example.com",
+  "authNoAccount": "இன்னும் கணக்கு இல்லையா?",
+  "authHaveAccount": "ஏற்கனவே கணக்கு உள்ளதா?",
+  "authInvalidEmail": "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  "authShortPassword": "கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்.",
+  "authDemoMode": "கணக்கு இல்லாமல் தொடர்",
+  "authDemoModeHint": "மாதிரி தரவுடன் சோலார்நெக்சஸை ஆராயுங்கள்.",
+
+  "dashboardGreeting": "{partOfDay} வணக்கம்",
+  "@dashboardGreeting": {
+    "placeholders": { "partOfDay": { "type": "String" } }
+  },
+  "dashboardPartMorning": "காலை",
+  "dashboardPartAfternoon": "மதிய",
+  "dashboardPartEvening": "மாலை",
+  "dashboardSystemSummary": "{capacity} kW மாடி அமைப்பு",
+  "@dashboardSystemSummary": {
+    "placeholders": { "capacity": { "type": "String" } }
+  },
+  "dashboardGeneratingNow": "தற்போதைய உற்பத்தி",
+  "dashboardTodayEnergy": "இன்றைய ஆற்றல்",
+  "dashboardAgentsTitle": "உங்கள் உதவியாளர்கள்",
+  "dashboardAlertsTitle": "உங்கள் கவனம் தேவை",
+  "dashboardNoAlerts": "கவனம் தேவைப்படும் எதுவும் இல்லை.",
+  "dashboardNoAlertsBody": "மூன்று உதவியாளர்களும் இயல்பான செயல்பாட்டைத் தெரிவிக்கின்றன.",
+
+  "performanceTitle": "செயல்திறன்",
+  "performanceSubtitle": "உங்கள் பேனல்கள் உண்மையில் எப்படி இயங்குகின்றன",
+  "performanceScore": "செயல்திறன் மதிப்பெண்",
+  "performanceRatio": "செயல்திறன் விகிதம்",
+  "performanceActual": "உண்மையான மின்திறன்",
+  "performanceExpected": "எதிர்பார்க்கப்பட்ட மின்திறன்",
+  "performanceEnergyLoss": "இழந்த ஆற்றல்",
+  "performanceFinancialLoss": "இழந்த பணம்",
+  "performanceCause": "சாத்தியமான காரணம்",
+  "performanceConfidence": "{percent}% நம்பகத்தன்மை",
+  "@performanceConfidence": {
+    "placeholders": { "percent": { "type": "String" } }
+  },
+  "performanceHistory": "சமீபத்திய நாட்கள்",
+  "performanceHistoryEmpty": "இன்னும் செயல்திறன் வரலாறு இல்லை.",
+  "performanceHistoryEmptyBody": "உங்கள் அமைப்பு தரவை அனுப்பியதும் முடிவுகள் இங்கே தோன்றும்.",
+
+  "forecastTitle": "முன்னறிவிப்பு",
+  "forecastSubtitle": "அடுத்த 7 நாட்கள்: உற்பத்தி vs பயன்பாடு",
+  "forecastPredicted": "எதிர்பார்க்கப்படும் உற்பத்தி",
+  "forecastConsumption": "எதிர்பார்க்கப்படும் பயன்பாடு",
+  "forecastShortfall": "பற்றாக்குறை",
+  "forecastSurplus": "உபரி",
+  "forecastBattery": "பேட்டரி கொள்ளளவு",
+  "forecastDaily": "நாள் வாரியாக",
+  "forecastCloudCover": "மேக மூட்டம்",
+  "forecastIrradiance": "சூரிய ஒளி",
+  "forecastEmpty": "முன்னறிவிப்பு கிடைக்கவில்லை.",
+  "forecastEmptyBody": "முன்னறிவிப்பு உதவியாளருக்கு வானிலைத் தரவும் அமைப்பு விவரமும் தேவை.",
+
+  "advocateTitle": "கட்டணம்",
+  "advocateSubtitle": "நீங்கள் அனுப்பியதற்கு சரியான வரவு கிடைத்ததா",
+  "advocateExported": "நீங்கள் அனுப்பியது",
+  "advocateCredited": "உங்களுக்கு வரவு வைக்கப்பட்டது",
+  "advocateExpected": "வரவு வைக்கப்பட்டிருக்க வேண்டியது",
+  "advocateDifference": "வித்தியாசம்",
+  "advocateFinancialImpact": "மதிப்பு",
+  "advocateExplanation": "இதன் பொருள்",
+  "advocateEmpty": "இன்னும் கட்டண முடிவு இல்லை.",
+  "advocateEmptyBody": "கட்டணப் பதிவைச் சேர்த்தால் உதவியாளர் அதைச் சரிபார்ப்பார்.",
+
+  "alertsTitle": "எச்சரிக்கைகள்",
+  "alertsEmpty": "எச்சரிக்கைகள் இல்லை.",
+  "alertsEmptyBody": "எல்லாம் சரியாக உள்ளது. புதிய எச்சரிக்கைகள் இங்கே தோன்றும்.",
+
+  "settingsTitle": "அமைப்புகள்",
+  "settingsLanguage": "மொழி",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageTamil": "தமிழ்",
+  "settingsConnection": "இணைப்பு",
+  "settingsApiBaseUrl": "API முகவரி",
+  "settingsDataSource": "தரவு மூலம்",
+  "settingsDataSourceMock": "மாதிரி தரவு",
+  "settingsDataSourceLive": "நேரடி சேவையகம்",
+  "settingsAccount": "கணக்கு",
+  "settingsAbout": "பற்றி",
+  "settingsVersion": "பதிப்பு {version}",
+  "@settingsVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+
+  "statusNormal": "இயல்பு",
+  "statusWarning": "எச்சரிக்கை",
+  "statusCritical": "தீவிரம்",
+  "statusInfo": "தகவல்",
+  "statusVerified": "சரிபார்க்கப்பட்டது",
+  "statusDiscrepancy": "வித்தியாசம்",
+  "statusNeedsReview": "பரிசீலனை தேவை",
+
+  "causeNormal": "இயல்பாக இயங்குகிறது",
+  "causeWeather": "வானிலை",
+  "causeSoiling": "பேனல்களில் தூசி",
+  "causeShading": "நிழல்",
+  "causeClipping": "இன்வெர்ட்டர் வரம்பு",
+  "causeFault": "உபகரணக் கோளாறு",
+  "causeUnknown": "தெரியவில்லை",
+
+  "recCleanPanels": "பேனல்களைச் சுத்தம் செய்யுங்கள்",
+  "recCleanPanelsBody": "தூசி உங்கள் உற்பத்தியைக் குறைக்கிறது. கழுவினால் பெரும்பாலும் திரும்பும்.",
+  "recCheckShading": "நிழலைச் சரிபாருங்கள்",
+  "recCheckShadingBody": "ஏதோ ஒளியைத் தடுக்கிறது — மரக்கிளை, கம்பம் அல்லது புதிய கட்டிடம்.",
+  "recCheckInverter": "இன்வெர்ட்டரைச் சரிபாருங்கள்",
+  "recCheckInverterBody": "பேனல்கள் உற்பத்தி செய்வதை இன்வெர்ட்டர் மாற்றவில்லை.",
+  "recMonitor": "கண்காணித்து வாருங்கள்",
+  "recMonitorBody": "இப்போது எதுவும் செய்யத் தேவையில்லை. மாற்றம் வந்தால் சொல்கிறோம்.",
+  "recPrepareBackup": "மாற்று மின்சாரத்தைத் தயார் செய்யுங்கள்",
+  "recPrepareBackupBody": "உற்பத்தி உங்கள் பயன்பாட்டை ஈடுசெய்யாது. முடியும்போது பேட்டரியை நிரப்புங்கள்.",
+  "recReduceUsage": "பயன்பாட்டைக் குறையுங்கள்",
+  "recReduceUsageBody": "இந்த வாரம் அதிக மின்சாரம் தேவைப்படும் சாதனங்களை வெயில் நேரத்திற்கு மாற்றுங்கள்.",
+  "recReviewBill": "உங்கள் கட்டணத்தைப் பரிசீலியுங்கள்",
+  "recReviewBillBody": "நீங்கள் அனுப்பிய மின்சாரத்திற்கும் வரவு வைத்ததற்கும் வித்தியாசம் உள்ளது.",
+  "recReduceUsageAndPrepareBackup": "பயன்பாட்டைக் குறைத்து மாற்று மின்சாரம் தயார் செய்யுங்கள்",
+  "recReduceUsageAndPrepareBackupBody": "பற்றாக்குறை வரவிருக்கிறது. இரண்டையும் செய்யுங்கள்.",
+
+  "unitKw": "kW",
+  "unitKwh": "kWh",
+  "unitInr": "₹",
+  "unitPercent": "%",
+  "unitWm2": "W/m²",
+
+  "stateLoading": "ஏற்றுகிறது…",
+  "stateStale": "{time} நேரத்திய தரவு",
+  "@stateStale": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "stateOffline": "நீங்கள் இணையத்தில் இல்லை",
+
+  "errorTitle": "ஏதோ தவறு நடந்தது",
+  "errorNetwork": "சோலார்நெக்சஸை அணுக முடியவில்லை. இணைப்பைச் சரிபாருங்கள்.",
+  "errorTimeout": "சேவையகம் பதிலளிக்க அதிக நேரம் எடுத்தது.",
+  "errorUnauthenticated": "தொடர உள்நுழையவும்.",
+  "errorUnauthorized": "இதை அணுக உங்களுக்கு அனுமதி இல்லை.",
+  "errorNotFound": "அதைக் கண்டுபிடிக்க முடியவில்லை.",
+  "errorValidation": "சில விவரங்கள் ஏற்கப்படவில்லை.",
+  "errorServiceUnavailable": "சோலார்நெக்சஸ் சார்ந்திருக்கும் சேவை கிடைக்கவில்லை. சிறிது நேரத்தில் முயற்சிக்கவும்.",
+  "errorWeatherUnavailable": "வானிலைத் தரவு தற்காலிகமாகக் கிடைக்கவில்லை.",
+  "errorUnknown": "எதிர்பாராத பிழை ஏற்பட்டது.",
+
+  "timeJustNow": "இப்போதுதான்",
+  "timeMinutesAgo": "{count} நிமிடம் முன்",
+  "@timeMinutesAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "timeHoursAgo": "{count} மணி முன்",
+  "@timeHoursAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "timeDaysAgo": "{count} நாள் முன்",
+  "@timeDaysAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  }
+}

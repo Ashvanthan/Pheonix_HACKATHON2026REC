@@ -1,0 +1,185 @@
+{
+  "@@locale": "en",
+
+  "appName": "SolarNexus",
+  "appTagline": "Your rooftop, watched by three agents.",
+
+  "navDashboard": "Dashboard",
+  "navPerformance": "Performance",
+  "navForecast": "Forecast",
+  "navAdvocate": "Billing",
+  "navAlerts": "Alerts",
+  "navSettings": "Settings",
+
+  "actionRetry": "Try again",
+  "actionRefresh": "Refresh",
+  "actionSignIn": "Sign in",
+  "actionSignOut": "Sign out",
+  "actionSignUp": "Create account",
+  "actionContinue": "Continue",
+  "actionViewDetails": "View details",
+  "actionDismiss": "Dismiss",
+  "actionSeeAll": "See all",
+
+  "authWelcomeTitle": "Know what your roof is really doing.",
+  "authWelcomeBody": "SolarNexus checks your generation, your bill and next week's weather, then tells you what to do about it.",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authEmailHint": "you@example.com",
+  "authNoAccount": "No account yet?",
+  "authHaveAccount": "Already have an account?",
+  "authInvalidEmail": "Enter a valid email address.",
+  "authShortPassword": "Password must be at least 6 characters.",
+  "authDemoMode": "Continue without an account",
+  "authDemoModeHint": "Explore SolarNexus with sample data.",
+
+  "dashboardGreeting": "Good {partOfDay}",
+  "@dashboardGreeting": {
+    "placeholders": { "partOfDay": { "type": "String" } }
+  },
+  "dashboardPartMorning": "morning",
+  "dashboardPartAfternoon": "afternoon",
+  "dashboardPartEvening": "evening",
+  "dashboardSystemSummary": "{capacity} kW rooftop system",
+  "@dashboardSystemSummary": {
+    "placeholders": { "capacity": { "type": "String" } }
+  },
+  "dashboardGeneratingNow": "Generating now",
+  "dashboardTodayEnergy": "Today's energy",
+  "dashboardAgentsTitle": "Your agents",
+  "dashboardAlertsTitle": "Needs your attention",
+  "dashboardNoAlerts": "Nothing needs your attention.",
+  "dashboardNoAlertsBody": "All three agents report normal operation.",
+
+  "performanceTitle": "Performance",
+  "performanceSubtitle": "How your panels are actually doing",
+  "performanceScore": "Performance score",
+  "performanceRatio": "Performance ratio",
+  "performanceActual": "Actual power",
+  "performanceExpected": "Expected power",
+  "performanceEnergyLoss": "Energy lost",
+  "performanceFinancialLoss": "Money lost",
+  "performanceCause": "Likely cause",
+  "performanceConfidence": "{percent}% confidence",
+  "@performanceConfidence": {
+    "placeholders": { "percent": { "type": "String" } }
+  },
+  "performanceHistory": "Recent days",
+  "performanceHistoryEmpty": "No performance history yet.",
+  "performanceHistoryEmptyBody": "Results appear here once your system reports telemetry.",
+
+  "forecastTitle": "Forecast",
+  "forecastSubtitle": "Next 7 days of generation vs your usage",
+  "forecastPredicted": "Predicted generation",
+  "forecastConsumption": "Expected usage",
+  "forecastShortfall": "Shortfall",
+  "forecastSurplus": "Surplus",
+  "forecastBattery": "Battery capacity",
+  "forecastDaily": "Day by day",
+  "forecastCloudCover": "Cloud cover",
+  "forecastIrradiance": "Irradiance",
+  "forecastEmpty": "No forecast available.",
+  "forecastEmptyBody": "The forecast agent needs weather data and a system profile.",
+
+  "advocateTitle": "Billing",
+  "advocateSubtitle": "Whether you were credited for what you exported",
+  "advocateExported": "You exported",
+  "advocateCredited": "You were credited",
+  "advocateExpected": "You should have been credited",
+  "advocateDifference": "Difference",
+  "advocateFinancialImpact": "Worth",
+  "advocateExplanation": "What this means",
+  "advocateEmpty": "No billing result yet.",
+  "advocateEmptyBody": "Add a billing record and the advocate agent will check it.",
+
+  "alertsTitle": "Alerts",
+  "alertsEmpty": "No alerts.",
+  "alertsEmptyBody": "You're all clear. New alerts from any agent appear here.",
+
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageTamil": "தமிழ்",
+  "settingsConnection": "Connection",
+  "settingsApiBaseUrl": "API base URL",
+  "settingsDataSource": "Data source",
+  "settingsDataSourceMock": "Sample data",
+  "settingsDataSourceLive": "Live backend",
+  "settingsAccount": "Account",
+  "settingsAbout": "About",
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+
+  "statusNormal": "Normal",
+  "statusWarning": "Warning",
+  "statusCritical": "Critical",
+  "statusInfo": "Info",
+  "statusVerified": "Verified",
+  "statusDiscrepancy": "Discrepancy",
+  "statusNeedsReview": "Needs review",
+
+  "causeNormal": "Operating normally",
+  "causeWeather": "Weather",
+  "causeSoiling": "Dust on panels",
+  "causeShading": "Shading",
+  "causeClipping": "Inverter clipping",
+  "causeFault": "Equipment fault",
+  "causeUnknown": "Unknown",
+
+  "recCleanPanels": "Clean your panels",
+  "recCleanPanelsBody": "Dust is cutting your output. A wash should recover most of it.",
+  "recCheckShading": "Check for shading",
+  "recCheckShadingBody": "Something is blocking light — a branch, a pole or a new structure.",
+  "recCheckInverter": "Check your inverter",
+  "recCheckInverterBody": "The inverter is not converting what the panels are producing.",
+  "recMonitor": "Keep monitoring",
+  "recMonitorBody": "Nothing to do right now. We'll tell you if that changes.",
+  "recPrepareBackup": "Prepare backup power",
+  "recPrepareBackupBody": "Generation will not cover your usage. Charge your battery while you can.",
+  "recReduceUsage": "Reduce usage",
+  "recReduceUsageBody": "Shift heavy appliances to the sunniest hours this week.",
+  "recReviewBill": "Review your bill",
+  "recReviewBillBody": "Your credited export does not match what you sent to the grid.",
+  "recReduceUsageAndPrepareBackup": "Cut usage and prepare backup",
+  "recReduceUsageAndPrepareBackupBody": "A shortfall is coming. Do both to ride it out.",
+
+  "unitKw": "kW",
+  "unitKwh": "kWh",
+  "unitInr": "₹",
+  "unitPercent": "%",
+  "unitWm2": "W/m²",
+
+  "stateLoading": "Loading…",
+  "stateStale": "Showing data from {time}",
+  "@stateStale": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "stateOffline": "You're offline",
+
+  "errorTitle": "Something went wrong",
+  "errorNetwork": "Can't reach SolarNexus. Check your connection.",
+  "errorTimeout": "The server took too long to respond.",
+  "errorUnauthenticated": "Sign in to continue.",
+  "errorUnauthorized": "You don't have access to this.",
+  "errorNotFound": "We couldn't find that.",
+  "errorValidation": "Some of the details were rejected.",
+  "errorServiceUnavailable": "A service SolarNexus depends on is unavailable. Try again shortly.",
+  "errorWeatherUnavailable": "Weather data is temporarily unavailable.",
+  "errorUnknown": "An unexpected error occurred.",
+
+  "timeJustNow": "just now",
+  "timeMinutesAgo": "{count}m ago",
+  "@timeMinutesAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "timeHoursAgo": "{count}h ago",
+  "@timeHoursAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "timeDaysAgo": "{count}d ago",
+  "@timeDaysAgo": {
+    "placeholders": { "count": { "type": "int" } }
+  }
+}
