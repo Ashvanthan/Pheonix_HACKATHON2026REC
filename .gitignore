@@ -51,9 +51,14 @@ app.*.map.json
 .widget_preview/
 
 # Backend secrets and Python artifacts. The .env holds the NVIDIA API key and
-# the Firebase credentials path — it must never reach the repository.
+# the Firebase credentials path — it must never reach the repository. The
+# Firebase service-account JSON is a live private key with Firestore
+# read/write access to the whole project; leaking it is not a rotate-later
+# problem the way an LLM key is, since it grants direct database access.
 .env
 backend/.env
+backend/firebase-service-account.json
+backend/*firebase*.json
 __pycache__/
 *.pyc
 .venv/

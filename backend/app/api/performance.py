@@ -18,7 +18,7 @@ from app.schemas.performance import (
 )
 from app.services import analytics_service, llm_service, scheduler_service
 from app.services.db_service import db
-from app.services.diagnosis_service import Reading
+from app.services.diagnosis_service import Reading, rows_to_readings
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/performance", tags=["performance"])
@@ -92,8 +92,12 @@ async def _build_period_report(system_id: str, period: str, days: int):
     """Shared body for the weekly and monthly reports."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     rows = await db.get_telemetry(system_id, limit=4000)
+    readings = rows_to_readings(rows)
 
-    samples: list[tuple[Reading, PerformanceCause]] = []
+    # Index rows by timestamp to recover each reading's diagnosed cause — the
+    # cause lives on the stored row, not on the Reading dataclass, since only
+    # this backend's own diagnosis writes it (seeded rows have none).
+    cause_by_ts: dict = {}
     for row in rows:
         stamp = row.get("timestamp")
         if isinstance(stamp, str):
@@ -101,21 +105,16 @@ async def _build_period_report(system_id: str, period: str, days: int):
                 stamp = datetime.fromisoformat(stamp)
             except ValueError:
                 continue
-        if stamp is None or stamp < cutoff:
-            continue
-
-        reading = Reading(
-            timestamp=stamp,
-            performance_ratio=float(row.get("performance_ratio") or 0.0),
-            ghi_wm2=float(row.get("ghi_wm2") or 0.0),
-            cloud_cover_pct=float(row.get("cloud_cover_pct") or 0.0),
-            actual_power_kw=float(row.get("actual_power_kw") or 0.0),
-        )
         try:
-            cause = PerformanceCause(row.get("cause") or "unknown")
+            cause_by_ts[stamp] = PerformanceCause(row.get("cause") or "unknown")
         except ValueError:
-            cause = PerformanceCause.unknown
-        samples.append((reading, cause))
+            cause_by_ts[stamp] = PerformanceCause.unknown
+
+    samples: list[tuple[Reading, PerformanceCause]] = [
+        (r, cause_by_ts.get(r.timestamp, PerformanceCause.unknown))
+        for r in readings
+        if r.timestamp >= cutoff
+    ]
 
     scores = [
         int(row["performance_score"])

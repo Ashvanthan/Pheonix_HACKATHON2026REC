@@ -94,6 +94,64 @@ class Reading:
     actual_power_kw: float
 
 
+def rows_to_readings(history: Sequence[dict]) -> list[Reading]:
+    """Adapt stored telemetry rows into [Reading]s, oldest first.
+
+    The single place this mapping happens — it used to be duplicated between
+    the agent and the report endpoint, and the two copies disagreed on which
+    field name held actual power, which meant every seeded Firestore reading
+    was silently read as zero output in one of the two call sites.
+
+    Two shapes of row can appear in the same trail: rows this backend wrote
+    itself (`actual_power_kw`, `performance_ratio` already computed) and rows
+    seeded directly into Firestore's `pv_readings` ahead of this backend
+    existing (`ac_power_kw`, no `performance_ratio` at all — that field lives
+    only in `performance_results`). Both are accepted, and a row with no
+    `performance_ratio` gets a coarse one computed from its own irradiance and
+    capacity rather than defaulting to 0.0, which would read as total loss.
+    """
+    readings: list[Reading] = []
+    for row in history:
+        ts = row.get("timestamp")
+        if isinstance(ts, str):
+            try:
+                ts = datetime.fromisoformat(ts)
+            except ValueError:
+                continue
+        if ts is None:
+            continue
+
+        actual_kw = row.get("actual_power_kw")
+        if actual_kw is None:
+            actual_kw = row.get("ac_power_kw")
+        actual_kw = float(actual_kw or 0.0)
+
+        ratio = row.get("performance_ratio")
+        if ratio is None:
+            ghi = float(row.get("ghi_wm2") or 0.0)
+            capacity = float(row.get("system_capacity_kw") or 0.0)
+            if ghi > 0 and capacity > 0:
+                # Irradiance-fraction estimate, no temperature or spectral
+                # correction — good enough for the trend the diagnosis engine
+                # reads (persistence and clustering), and far better than
+                # silently treating a real reading as a total loss.
+                ratio = min(actual_kw / (capacity * ghi / 1000.0), 1.5)
+            else:
+                ratio = 0.0
+
+        readings.append(
+            Reading(
+                timestamp=ts,
+                performance_ratio=float(ratio),
+                ghi_wm2=float(row.get("ghi_wm2") or 0.0),
+                cloud_cover_pct=float(row.get("cloud_cover_pct") or 0.0),
+                actual_power_kw=actual_kw,
+            )
+        )
+    readings.sort(key=lambda r: r.timestamp)
+    return readings
+
+
 @dataclass
 class Diagnosis:
     status: PerformanceStatus

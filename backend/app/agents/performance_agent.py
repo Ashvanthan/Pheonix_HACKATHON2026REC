@@ -44,7 +44,7 @@ from app.services import (
     solar_service,
     weather_service,
 )
-from app.services.diagnosis_service import Reading
+from app.services.diagnosis_service import rows_to_readings
 
 logger = logging.getLogger(__name__)
 
@@ -101,26 +101,6 @@ def _calculate_losses(
     return energy_loss_kwh, financial_loss_inr
 
 
-def _history_to_readings(history: list[dict]) -> list[Reading]:
-    """Adapt stored telemetry into the diagnosis engine's view."""
-    readings: list[Reading] = []
-    for row in history:
-        ts = row.get("timestamp")
-        if isinstance(ts, str):
-            ts = datetime.fromisoformat(ts)
-        if ts is None:
-            continue
-        readings.append(
-            Reading(
-                timestamp=ts,
-                performance_ratio=float(row.get("performance_ratio") or 0.0),
-                ghi_wm2=float(row.get("ghi_wm2") or 0.0),
-                cloud_cover_pct=float(row.get("cloud_cover_pct") or 0.0),
-                actual_power_kw=float(row.get("actual_power_kw") or 0.0),
-            )
-        )
-    readings.sort(key=lambda r: r.timestamp)
-    return readings
 
 
 async def analyze(
@@ -151,7 +131,7 @@ async def analyze(
     )
     pr = solar_service.performance_ratio(request.actual_ac_power_kw, expected_kw)
 
-    readings = _history_to_readings(history or [])
+    readings = rows_to_readings(history or [])
 
     # ── Deterministic verdict ───────────────────────────────────────────
     diagnosis = diagnosis_service.diagnose(
