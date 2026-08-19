@@ -164,6 +164,12 @@
   "ingestReplace": "Choose another",
   "ingestNeedsPeriod": "Enter the billing cycle this belongs to.",
   "ingestAccountNo": "Account no.",
+  "ingestBillingCycle": "Cycle type",
+  "ingestBilledImport": "Billed import",
+  "ingestNetBilled": "Net billed",
+  "ingestTariff": "Tariff rate",
+  "ingestExtractedFrom": "Read from your bill",
+  "ingestImportedUnits": "Imported units",
 
   "petitionTitle": "CGRF petition",
   "petitionSubtitle": "A formal grievance, filled in from your ledger",

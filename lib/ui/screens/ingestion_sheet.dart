@@ -9,7 +9,9 @@ import '../../core/api/api_exception.dart';
 import '../../core/l10n/enum_labels.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/formatters.dart';
 import '../../data/models/enums.dart';
+import '../../data/models/extraction_result.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../state/ingestion_controller.dart';
 import '../widgets/meter_frame.dart';
@@ -153,6 +155,7 @@ class _IngestionPane extends ConsumerStatefulWidget {
 
 class _IngestionPaneState extends ConsumerState<_IngestionPane> {
   final _valueController = TextEditingController();
+  final _importController = TextEditingController();
   final _periodController = TextEditingController();
   bool _showPeriodError = false;
 
@@ -161,6 +164,7 @@ class _IngestionPaneState extends ConsumerState<_IngestionPane> {
   @override
   void dispose() {
     _valueController.dispose();
+    _importController.dispose();
     _periodController.dispose();
     super.dispose();
   }
@@ -216,6 +220,10 @@ class _IngestionPaneState extends ConsumerState<_IngestionPane> {
     // accurate extraction is a single tap.
     final value = result.primaryValue;
     _valueController.text = value == null ? '' : _trimZero(value);
+    if (_isMeter) {
+      final import = result.importKwh;
+      _importController.text = import == null ? '' : _trimZero(import);
+    }
     if (state.periodLabel != null && _periodController.text.isEmpty) {
       _periodController.text = state.periodLabel!;
     }
@@ -236,6 +244,12 @@ class _IngestionPaneState extends ConsumerState<_IngestionPane> {
 
     final parsed = double.tryParse(_valueController.text.trim());
     if (parsed != null) _controller.correctValue(parsed);
+
+    if (_isMeter) {
+      final parsedImport = double.tryParse(_importController.text.trim());
+      if (parsedImport != null) _controller.correctImportValue(parsedImport);
+    }
+
     _controller.setPeriodLabel(period);
 
     final saved = await _controller.commit();
@@ -403,13 +417,36 @@ class _IngestionPaneState extends ConsumerState<_IngestionPane> {
             ),
           ),
 
-        _ReadingField(
-          controller: _valueController,
-          label: _isMeter
-              ? l10n.ingestExtractedExport
-              : l10n.ingestExtractedCredit,
-          unit: l10n.unitKwh,
-        ),
+        // The meter shows both registers at once, so both readings are
+        // presented together as equal, editable fields — the import figure is
+        // not secondary context, it is the other number on the same photo.
+        if (_isMeter)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _ReadingField(
+                  controller: _valueController,
+                  label: l10n.ingestExtractedExport,
+                  unit: l10n.unitKwh,
+                ),
+              ),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: _ReadingField(
+                  controller: _importController,
+                  label: l10n.ingestImportedUnits,
+                  unit: l10n.unitKwh,
+                ),
+              ),
+            ],
+          )
+        else
+          _ReadingField(
+            controller: _valueController,
+            label: l10n.ingestExtractedCredit,
+            unit: l10n.unitKwh,
+          ),
         const SizedBox(height: AppSpace.lg),
 
         TextField(
@@ -425,12 +462,14 @@ class _IngestionPaneState extends ConsumerState<_IngestionPane> {
           },
         ),
 
-        if (result.consumerAccountNo != null) ...[
+        // Everything below is read-only context straight off the bill — each
+        // row appears only when the parser actually returned that field, so a
+        // bill that carries no tariff line never shows an invented one. The
+        // meter path has nothing left to show here: export and import are
+        // both first-class fields above, not secondary context.
+        if (!_isMeter && _hasBillContext(result)) ...[
           const SizedBox(height: AppSpace.lg),
-          _ExtractedRow(
-            label: l10n.ingestAccountNo,
-            value: result.consumerAccountNo!,
-          ),
+          _ExtractedFromCard(l10n: l10n, rows: _billContextRows(l10n, result)),
         ],
 
         const SizedBox(height: AppSpace.xl),
@@ -454,6 +493,48 @@ class _IngestionPaneState extends ConsumerState<_IngestionPane> {
         ),
       ],
     );
+  }
+
+  static bool _hasBillContext(ExtractionResult result) =>
+      result.consumerAccountNo != null ||
+      result.billingCycle != null ||
+      result.billedImportKwh != null ||
+      result.netBilledKwh != null ||
+      result.tariffInr != null;
+
+  /// Every row the document parser actually populated, in the order a reader
+  /// would check them against the physical bill — account, cycle type, then
+  /// the three unit figures, then the rate.
+  static List<(String, String)> _billContextRows(
+    AppLocalizations l10n,
+    ExtractionResult result,
+  ) {
+    final rows = <(String, String)>[];
+    if (result.consumerAccountNo != null) {
+      rows.add((l10n.ingestAccountNo, result.consumerAccountNo!));
+    }
+    if (result.billingCycle != null) {
+      rows.add((l10n.ingestBillingCycle, result.billingCycle!));
+    }
+    if (result.billedImportKwh != null) {
+      rows.add((
+        l10n.ingestBilledImport,
+        '${Fmt.kwh(result.billedImportKwh!)} ${l10n.unitKwh}',
+      ));
+    }
+    if (result.netBilledKwh != null) {
+      rows.add((
+        l10n.ingestNetBilled,
+        '${Fmt.kwh(result.netBilledKwh!)} ${l10n.unitKwh}',
+      ));
+    }
+    if (result.tariffInr != null) {
+      rows.add((
+        l10n.ingestTariff,
+        '${l10n.unitInr}${Fmt.inrBare(result.tariffInr!)} / ${l10n.unitKwh}',
+      ));
+    }
+    return rows;
   }
 
   Widget _preview(Uint8List bytes) {
@@ -567,6 +648,43 @@ class _Advisory extends StatelessWidget {
               style: AppText.caption.copyWith(color: AppColors.textSecondary),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A small labelled card grouping the read-only fields the document parser
+/// actually returned.
+///
+/// Rows are supplied pre-filtered by the caller, so this widget never decides
+/// what counts as present — it only lays out what it is given, which keeps
+/// "only the fields the bill really has" a single decision made in one place.
+class _ExtractedFromCard extends StatelessWidget {
+  const _ExtractedFromCard({required this.l10n, required this.rows});
+
+  final AppLocalizations l10n;
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    return SurfaceCard(
+      backgroundColor: AppColors.panelHigh,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.ingestExtractedFrom.toUpperCase(), style: AppText.label),
+          const SizedBox(height: AppSpace.md),
+          for (var i = 0; i < rows.length; i++) ...[
+            _ExtractedRow(label: rows[i].$1, value: rows[i].$2),
+            if (i != rows.length - 1)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpace.sm),
+                child: Divider(color: AppColors.grid, height: 1),
+              ),
+          ],
         ],
       ),
     );

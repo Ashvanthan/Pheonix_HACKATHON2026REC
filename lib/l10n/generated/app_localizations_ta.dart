@@ -458,6 +458,24 @@ class AppLocalizationsTa extends AppLocalizations {
   String get ingestAccountNo => 'கணக்கு எண்';
 
   @override
+  String get ingestBillingCycle => 'சுழற்சி வகை';
+
+  @override
+  String get ingestBilledImport => 'பில் செய்யப்பட்ட இறக்குமதி';
+
+  @override
+  String get ingestNetBilled => 'நிகர பில்';
+
+  @override
+  String get ingestTariff => 'கட்டண விகிதம்';
+
+  @override
+  String get ingestExtractedFrom => 'உங்கள் பில்லிலிருந்து படிக்கப்பட்டது';
+
+  @override
+  String get ingestImportedUnits => 'இறக்குமதி யூனிட்கள்';
+
+  @override
   String get petitionTitle => 'CGRF மனு';
 
   @override

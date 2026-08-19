@@ -85,6 +85,32 @@ void main() {
       expect(corrected.confidence, isNull);
       expect(corrected.isLowConfidence, isFalse);
     });
+
+    test('correcting the import reading leaves export untouched', () async {
+      final result = await repo.scanMeterPhoto(
+        bytes: Uint8List(4),
+        filename: 'meter.jpg',
+      );
+      final originalExport = result.exportKwh;
+
+      final corrected = result.copyWith(importKwhValue: 512.0);
+      expect(corrected.importKwh, 512.0);
+      expect(corrected.exportKwh, originalExport);
+    });
+
+    test('correcting export leaves a previously corrected import intact',
+        () async {
+      final result = await repo.scanMeterPhoto(
+        bytes: Uint8List(4),
+        filename: 'meter.jpg',
+      );
+
+      final afterImport = result.copyWith(importKwhValue: 512.0);
+      final afterExport = afterImport.copyWith(primaryValue: 140.0);
+
+      expect(afterExport.exportKwh, 140.0);
+      expect(afterExport.importKwh, 512.0);
+    });
   });
 
   group('ledger commit', () {

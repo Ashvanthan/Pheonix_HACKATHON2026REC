@@ -452,6 +452,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ingestAccountNo => 'Account no.';
 
   @override
+  String get ingestBillingCycle => 'Cycle type';
+
+  @override
+  String get ingestBilledImport => 'Billed import';
+
+  @override
+  String get ingestNetBilled => 'Net billed';
+
+  @override
+  String get ingestTariff => 'Tariff rate';
+
+  @override
+  String get ingestExtractedFrom => 'Read from your bill';
+
+  @override
+  String get ingestImportedUnits => 'Imported units';
+
+  @override
   String get petitionTitle => 'CGRF petition';
 
   @override

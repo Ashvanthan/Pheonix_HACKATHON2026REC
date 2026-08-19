@@ -116,6 +116,17 @@ class IngestionController extends StateNotifier<IngestionState> {
     state = state.copyWith(result: current.copyWith(primaryValue: value));
   }
 
+  /// Replaces the machine's import-register reading with one the user typed.
+  ///
+  /// Separate from [correctValue] because a bi-directional meter shows export
+  /// and import as two independent digit groups — correcting one must never
+  /// touch the other.
+  void correctImportValue(double value) {
+    final current = state.result;
+    if (current == null) return;
+    state = state.copyWith(result: current.copyWith(importKwhValue: value));
+  }
+
   void setPeriodLabel(String label) {
     state = state.copyWith(periodLabel: label);
   }

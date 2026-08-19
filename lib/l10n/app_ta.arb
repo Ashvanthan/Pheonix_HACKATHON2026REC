@@ -164,6 +164,12 @@
   "ingestReplace": "வேறொன்றைத் தேர்ந்தெடு",
   "ingestNeedsPeriod": "இது எந்தக் கட்டண சுழற்சிக்கு உரியது எனத் தட்டச்சு செய்யுங்கள்.",
   "ingestAccountNo": "கணக்கு எண்",
+  "ingestBillingCycle": "சுழற்சி வகை",
+  "ingestBilledImport": "பில் செய்யப்பட்ட இறக்குமதி",
+  "ingestNetBilled": "நிகர பில்",
+  "ingestTariff": "கட்டண விகிதம்",
+  "ingestExtractedFrom": "உங்கள் பில்லிலிருந்து படிக்கப்பட்டது",
+  "ingestImportedUnits": "இறக்குமதி யூனிட்கள்",
 
   "petitionTitle": "CGRF மனு",
   "petitionSubtitle": "உங்கள் பதிவேட்டிலிருந்து நிரப்பப்பட்ட முறையான குறைதீர் மனு",

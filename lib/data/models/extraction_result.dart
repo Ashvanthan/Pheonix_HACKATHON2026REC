@@ -106,12 +106,14 @@ class ExtractionResult {
   /// Below this the reading is shown as needing a look rather than as read.
   bool get isLowConfidence => (confidence ?? 1) < 0.8;
 
-  ExtractionResult copyWith({double? primaryValue}) {
-    if (primaryValue == null) return this;
+  ExtractionResult copyWith({double? primaryValue, double? importKwhValue}) {
+    if (primaryValue == null && importKwhValue == null) return this;
     return ExtractionResult(
       kind: kind,
-      exportKwh: kind == EvidenceKind.meterPhoto ? primaryValue : exportKwh,
-      importKwh: importKwh,
+      exportKwh: primaryValue != null && kind == EvidenceKind.meterPhoto
+          ? primaryValue
+          : exportKwh,
+      importKwh: importKwhValue ?? importKwh,
       // A hand-corrected figure is certain by definition, so confidence is
       // cleared rather than kept at the machine's original score.
       confidence: null,
@@ -119,7 +121,9 @@ class ExtractionResult {
       periodLabel: periodLabel,
       consumerAccountNo: consumerAccountNo,
       billingCycle: billingCycle,
-      creditedKwh: kind == EvidenceKind.billDocument ? primaryValue : creditedKwh,
+      creditedKwh: primaryValue != null && kind == EvidenceKind.billDocument
+          ? primaryValue
+          : creditedKwh,
       billedImportKwh: billedImportKwh,
       netBilledKwh: netBilledKwh,
       tariffInr: tariffInr,

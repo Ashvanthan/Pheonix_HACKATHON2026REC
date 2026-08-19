@@ -902,6 +902,42 @@ abstract class AppLocalizations {
   /// **'Account no.'**
   String get ingestAccountNo;
 
+  /// No description provided for @ingestBillingCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle type'**
+  String get ingestBillingCycle;
+
+  /// No description provided for @ingestBilledImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed import'**
+  String get ingestBilledImport;
+
+  /// No description provided for @ingestNetBilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Net billed'**
+  String get ingestNetBilled;
+
+  /// No description provided for @ingestTariff.
+  ///
+  /// In en, this message translates to:
+  /// **'Tariff rate'**
+  String get ingestTariff;
+
+  /// No description provided for @ingestExtractedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Read from your bill'**
+  String get ingestExtractedFrom;
+
+  /// No description provided for @ingestImportedUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported units'**
+  String get ingestImportedUnits;
+
   /// No description provided for @petitionTitle.
   ///
   /// In en, this message translates to:
