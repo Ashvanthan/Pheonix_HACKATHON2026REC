@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_endpoints.dart';
+import '../../core/api/api_exception.dart';
 import '../models/advocate_result.dart';
 import '../models/alert.dart';
 import '../models/audit_summary.dart';
@@ -25,26 +26,53 @@ import 'solar_repository.dart';
 /// remaining agent gets a real endpoint, its methods move from the mock
 /// delegate to a direct API call, one at a time, without the screens above
 /// this layer ever noticing the difference.
-///
-/// [systemId] must match a system the backend's scheduler actually monitors
-/// (see `backend/app/services/scheduler_service.py::MONITORED_SYSTEMS`) — the
-/// live performance endpoints are keyed by it and return 404 for anything
-/// else.
 class HybridSolarRepository implements SolarRepository {
-  HybridSolarRepository(this._client, {this.systemId = 'sys_7c21'})
-      : _mock = MockSolarRepository();
+  HybridSolarRepository(this._client, {String? systemId})
+      : _fixedSystemId = systemId,
+        _mock = MockSolarRepository();
 
   final ApiClient _client;
-  final String systemId;
 
   /// Backs every method this repository does not yet forward to a real
   /// endpoint.
   final MockSolarRepository _mock;
 
+  /// Set only in tests or when a caller knows exactly which system to target.
+  /// Left null in normal use so the id always comes from the backend itself.
+  final String? _fixedSystemId;
+
+  /// Resolved once per repository instance and reused after that.
+  ///
+  /// The backend's monitored-system registry is loaded from its own data
+  /// store at startup (see `scheduler_service.load_monitored_systems`) and is
+  /// not something this app controls or can predict — a hardcoded id here
+  /// would drift silently the moment that registry changes shape, exactly as
+  /// happened when the backend moved from one placeholder system to a set of
+  /// real ones loaded from Firestore. Asking the backend which systems it is
+  /// actually running removes that whole class of mismatch.
+  Future<String>? _systemIdFuture;
+
+  Future<String> _resolveSystemId() {
+    if (_fixedSystemId != null) return Future.value(_fixedSystemId);
+    return _systemIdFuture ??= _fetchFirstMonitoredSystemId();
+  }
+
+  Future<String> _fetchFirstMonitoredSystemId() async {
+    final json = await _client.getJson(ApiEndpoints.performanceSystems);
+    final ids = (json['system_ids'] as List?)?.whereType<String>().toList() ?? const [];
+    if (ids.isEmpty) {
+      throw ApiException.malformed(
+        'Backend reports no monitored systems (GET ${ApiEndpoints.performanceSystems})',
+      );
+    }
+    return ids.first;
+  }
+
   // ── Performance Agent: live ─────────────────────────────────────────────
 
   @override
   Future<PerformanceResult> fetchCurrentPerformance() async {
+    final systemId = await _resolveSystemId();
     final json = await _client.getJson(
       ApiEndpoints.performanceCurrent,
       query: {'system_id': systemId},
@@ -56,6 +84,7 @@ class HybridSolarRepository implements SolarRepository {
   Future<List<PerformanceHistoryPoint>> fetchPerformanceHistory({
     int days = 14,
   }) async {
+    final systemId = await _resolveSystemId();
     final rows = await _client.getJsonList(
       ApiEndpoints.performanceHistory,
       query: {'system_id': systemId, 'limit': days * 48},

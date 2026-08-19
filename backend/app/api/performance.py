@@ -44,6 +44,21 @@ def _tariff(system_id: str) -> float:
     return settings.default_tariff_inr
 
 
+@router.get("/systems")
+async def list_monitored_systems():
+    """The system IDs the scheduler is actually running right now.
+
+    Exists so a client never has to hardcode a system_id and hope it matches
+    whatever the scheduler loaded from Firestore this time — that registry is
+    capped and reloaded from real data at startup (see
+    scheduler_service.load_monitored_systems), so a fixed placeholder id on
+    the client side will drift the moment the underlying data changes.
+    """
+    return {
+        "system_ids": [p.system_id for p in scheduler_service.MONITORED_SYSTEMS],
+    }
+
+
 @router.post("/analyze", response_model=PerformanceResponse)
 async def analyze_performance(request: PerformanceAnalyzeRequest):
     try:

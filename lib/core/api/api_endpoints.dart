@@ -11,6 +11,13 @@ class ApiEndpoints {
   static const String performanceHistory = '/performance/history';
   static const String performanceAnalyze = '/performance/analyze';
 
+  /// The system IDs the backend's scheduler is actually monitoring right now.
+  ///
+  /// Not in CLAUDE.md Section 9 — an addition so the client never has to
+  /// hardcode a system_id and hope it still matches whatever the backend
+  /// loaded from its data store this time.
+  static const String performanceSystems = '/performance/systems';
+
   static const String forecast7Day = '/forecast/7day';
   static const String forecastHistory = '/forecast/history';
 
