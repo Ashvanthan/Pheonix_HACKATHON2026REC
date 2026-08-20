@@ -52,11 +52,39 @@ abstract class SolarRepository {
 
   /// Commits a confirmed reading — corrected by the user if necessary — to the
   /// ledger, returning the resulting row.
+  ///
+  /// [consumerAccountNo], [capturedAt] and [evidenceUrl] carry the rest of
+  /// what a successful scan produced (see [ExtractionResult]) so the ledger
+  /// row — and anything derived from it, like a CGRF petition's attachment
+  /// checklist — can be built from real evidence instead of only the
+  /// confirmed number. [evidenceUrl] is generic over both photo and document
+  /// evidence; the implementation maps it onto the backend's
+  /// `meter_photo_url` or `bill_document_url` field based on [kind].
+  ///
+  /// [value] is nullable so a consumer-account-number-only commit — attaching
+  /// [consumerAccountNo] to a cycle without a new meter/bill reading, as the
+  /// petition sheet's "Consumer account number" attachment row does — does
+  /// not require fabricating a reading. At least one of [value] or
+  /// [consumerAccountNo] must be supplied.
+  ///
+  /// [billedImportKwh], [netBilledKwh], [tariffInr] and [sanctionedLoadKw] are
+  /// the bill's own figures, forwarded from the same [ExtractionResult]. They
+  /// are what lets the backend compute the cycle's amount payable — without an
+  /// import reading there is no net-metering sum to do, so a cycle committed
+  /// from a meter photo alone simply carries no breakdown rather than a
+  /// guessed one.
   Future<LedgerEntry> commitLedgerEntry({
     required EvidenceKind kind,
     required String periodLabel,
-    required double value,
+    double? value,
     String? entryId,
+    String? consumerAccountNo,
+    DateTime? capturedAt,
+    String? evidenceUrl,
+    double? billedImportKwh,
+    double? netBilledKwh,
+    double? tariffInr,
+    double? sanctionedLoadKw,
   });
 
   /// Generates a CGRF petition covering the currently disputable cycles.
@@ -64,4 +92,13 @@ abstract class SolarRepository {
 
   /// Marks a generated petition as filed with the forum.
   Future<DisputePetition> submitPetition(String petitionId);
+
+  /// Persists a user's in-place rewrite of a petition's [DisputePetition.previewText],
+  /// replacing the auto-generated version.
+  ///
+  /// Returns the updated petition so the caller can update its local state
+  /// directly instead of invalidating [petitionProvider] — a fresh
+  /// `generatePetition()` call would otherwise regenerate a brand-new
+  /// petition and silently overwrite the user's edit.
+  Future<DisputePetition> editPetitionPreview(String petitionId, String previewText);
 }

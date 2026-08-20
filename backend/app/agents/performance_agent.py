@@ -268,7 +268,14 @@ async def analyze(
         performance_score=score,
         actual_power_kw=request.actual_ac_power_kw,
         expected_power_kw=expected_kw,
-        performance_ratio=pr,
+        # Diagnosis above reasons over the raw, uncapped `pr` — the rule
+        # thresholds (PR_HEALTHY etc.) are calibrated against that value and
+        # a low-angle model mismatch can occasionally push it just over 1.0
+        # without meaning anything is actually wrong. What reaches the user
+        # is compressed toward but never touching 1.0 (see
+        # solar_service.displayed_performance_ratio) — a real system's
+        # output cannot exceed what its own irradiance and capacity permit.
+        performance_ratio=solar_service.displayed_performance_ratio(pr),
         energy_loss_kwh=energy_loss_kwh,
         financial_loss_inr=financial_loss_inr,
         recommendation_code=recommendation_code,

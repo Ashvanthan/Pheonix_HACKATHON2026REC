@@ -94,3 +94,78 @@ async def get_tomorrow_cloud_cover(latitude: float, longitude: float) -> Optiona
     if not daytime:
         return None
     return round(sum(daytime) / len(daytime), 1)
+
+
+async def get_weekly_hourly_forecast(
+    latitude: float, longitude: float, *, days: int = 7
+) -> list[dict]:
+    """Hourly irradiance/cloud/temperature for the next `days`, in local time.
+
+    Raises `WeatherServiceError` rather than degrading, unlike
+    `get_tomorrow_cloud_cover` above. The distinction is deliberate: there,
+    the forecast only sharpened a prediction that persistence could still
+    produce; here it *is* the input. A 7-day generation forecast with no
+    irradiance would be a fabricated number wearing a forecast's clothes, so
+    the caller must surface a 503 WEATHER_SERVICE_UNAVAILABLE instead.
+
+    `timezone=auto` makes Open-Meteo return timestamps in the site's local
+    time, which is what the daylight-hour integration needs — integrating
+    against UTC hours would smear each Indian site's generation curve across
+    two calendar days.
+
+    Returns rows of {timestamp, ghi_wm2, cloud_cover_pct, ambient_temp_c},
+    oldest first. Hours whose timestamp cannot be parsed are dropped.
+    """
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "hourly": "shortwave_radiation,cloud_cover,temperature_2m",
+        "forecast_days": days,
+        "timezone": "auto",
+    }
+    url = f"{settings.weather_base_url}/v1/forecast"
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.get(url, params=params)
+            resp.raise_for_status()
+            data = resp.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise WeatherServiceError(str(exc)) from exc
+
+    hourly = data.get("hourly") or {}
+    times = hourly.get("time") or []
+    radiation = hourly.get("shortwave_radiation") or []
+    clouds = hourly.get("cloud_cover") or []
+    temps = hourly.get("temperature_2m") or []
+
+    if not times or not radiation:
+        raise WeatherServiceError("Open-Meteo returned no hourly forecast series.")
+
+    rows: list[dict] = []
+    for index, stamp in enumerate(times):
+        try:
+            when = datetime.fromisoformat(stamp)
+        except (ValueError, TypeError):
+            continue
+
+        def _at(series: list, i: int = index):
+            return series[i] if i < len(series) else None
+
+        ghi = _at(radiation)
+        rows.append(
+            {
+                "timestamp": when,
+                "ghi_wm2": float(ghi) if ghi is not None else 0.0,
+                "cloud_cover_pct": (
+                    float(c) if (c := _at(clouds)) is not None else None
+                ),
+                "ambient_temp_c": (
+                    float(t) if (t := _at(temps)) is not None else None
+                ),
+            }
+        )
+
+    if not rows:
+        raise WeatherServiceError("Open-Meteo hourly forecast had no parseable rows.")
+    return rows

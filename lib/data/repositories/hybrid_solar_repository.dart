@@ -16,16 +16,16 @@ import '../models/performance_result.dart';
 import 'mock_solar_repository.dart';
 import 'solar_repository.dart';
 
-/// Routes the Performance Agent to the real FastAPI backend while every other
-/// agent keeps serving mock fixtures.
+/// Routes each agent to the real FastAPI backend as its endpoints land, while
+/// anything still unimplemented server-side keeps serving mock fixtures.
 ///
-/// Only Agent 1 has a working backend right now — Forecast, Advocate and the
-/// Dashboard/Alerts rollups have no server-side implementation yet, so
-/// pointing them at FastAPI would just trade a realistic mock for a 404. This
-/// repository is the seam that lets the two move independently: as each
-/// remaining agent gets a real endpoint, its methods move from the mock
-/// delegate to a direct API call, one at a time, without the screens above
-/// this layer ever noticing the difference.
+/// Every endpoint this app consumes — the three agents plus the `/dashboard`
+/// and `/alerts` rollups — now has a real backend, so no method here delegates
+/// to the mock fixture any more. The delegate is kept for one job only: the
+/// dashboard's total-failure fallback, so the app's first screen still renders
+/// something when the backend is unreachable entirely. This repository remains
+/// the seam that let the two sides move independently, one endpoint at a time,
+/// without the screens above it ever noticing the difference.
 class HybridSolarRepository implements SolarRepository {
   HybridSolarRepository(this._client, {String? systemId})
       : _fixedSystemId = systemId,
@@ -92,59 +92,187 @@ class HybridSolarRepository implements SolarRepository {
     return rows.map(PerformanceHistoryPoint.fromJson).toList(growable: false);
   }
 
-  // ── Everything else: still mock ─────────────────────────────────────────
-  // The dashboard's bundled performance figure stays on the mock fixture too:
-  // /api/v1/dashboard does not exist server-side, and half-live/half-mock data
-  // inside one screen would be more confusing than a screen that is
-  // consistently one or the other.
+  // ── Dashboard: live ─────────────────────────────────────────────────────
+  // Served whole by backend/app/api/dashboard.py. The client no longer
+  // composes the envelope from several calls: the backend assembles it from
+  // the same agent entry points the individual screens use, which is what
+  // CLAUDE.md Section 9 specifies and turns four mobile round-trips into one.
+  //
+  // Per-section degradation still holds — it just happens server-side now. A
+  // single agent being down yields `null` for that section and a populated
+  // dashboard around it, so the mock fallback below is reached only when the
+  // request itself fails and there is no envelope at all.
 
   @override
-  Future<DashboardSummary> fetchDashboard() => _mock.fetchDashboard();
+  Future<DashboardSummary> fetchDashboard() async {
+    try {
+      final systemId = await _resolveSystemId();
+      final json = await _client.getJson(
+        ApiEndpoints.dashboard,
+        query: {'system_id': systemId},
+      );
+      return DashboardSummary.fromJson(json);
+    } on Exception {
+      // Total failure only: backend unreachable, or no monitored system to
+      // ask about. The first screen of the app still renders rather than
+      // showing an error page before the user has seen anything.
+      return _mock.fetchDashboard();
+    }
+  }
+
+  // ── Forecast Agent: live ────────────────────────────────────────────────
+  // Agent 3 is served by backend/app/api/forecast.py: pvlib physics driven by
+  // Open-Meteo's 7-day hourly irradiance, with the consumption baseline
+  // derived from the `agent_reports` collection.
 
   @override
-  Future<ForecastResult> fetchSevenDayForecast() => _mock.fetchSevenDayForecast();
+  Future<ForecastResult> fetchSevenDayForecast() async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.getJson(
+      ApiEndpoints.forecast7Day,
+      query: {'system_id': systemId},
+    );
+    return ForecastResult.fromJson(json);
+  }
+
+  // ── Advocate Agent: live ─────────────────────────────────────────────────
+  // The vision/document pipelines (PaddleOCR) and the ledger/audit/petition
+  // endpoints all have real backends now (see backend/app/api/advocate.py).
 
   @override
-  Future<AdvocateResult> fetchCurrentAdvocate() => _mock.fetchCurrentAdvocate();
+  Future<AdvocateResult> fetchCurrentAdvocate() async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.getJson(
+      ApiEndpoints.advocateCurrent,
+      query: {'system_id': systemId},
+    );
+    return AdvocateResult.fromJson(json);
+  }
+
+  // ── Alerts: live ────────────────────────────────────────────────────────
+  // backend/app/api/alerts.py, reading the cross-agent `alerts` collection.
+  // An empty list is a real result (a healthy system raises nothing), so it
+  // is returned as-is rather than being treated as a failure worth masking
+  // with fixtures.
 
   @override
-  Future<List<Alert>> fetchAlerts() => _mock.fetchAlerts();
+  Future<List<Alert>> fetchAlerts() async {
+    final systemId = await _resolveSystemId();
+    final rows = await _client.getJsonList(
+      ApiEndpoints.alerts,
+      query: {'system_id': systemId},
+    );
+    return rows.map(Alert.fromJson).toList(growable: false);
+  }
 
   @override
-  Future<AuditSummary> fetchAudit() => _mock.fetchAudit();
+  Future<AuditSummary> fetchAudit() async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.getJson(
+      ApiEndpoints.advocateAudit,
+      query: {'system_id': systemId},
+    );
+    return AuditSummary.fromJson(json);
+  }
 
   @override
   Future<ExtractionResult> scanMeterPhoto({
     required Uint8List bytes,
     required String filename,
-  }) =>
-      _mock.scanMeterPhoto(bytes: bytes, filename: filename);
+  }) async {
+    final json = await _client.postFile(
+      ApiEndpoints.advocateScanMeter,
+      bytes: bytes,
+      filename: filename,
+    );
+    return ExtractionResult.fromJson(json);
+  }
 
   @override
   Future<ExtractionResult> parseBillDocument({
     required Uint8List bytes,
     required String filename,
-  }) =>
-      _mock.parseBillDocument(bytes: bytes, filename: filename);
+  }) async {
+    final json = await _client.postFile(
+      ApiEndpoints.advocateParseBill,
+      bytes: bytes,
+      filename: filename,
+    );
+    return ExtractionResult.fromJson(json);
+  }
 
   @override
   Future<LedgerEntry> commitLedgerEntry({
     required EvidenceKind kind,
     required String periodLabel,
-    required double value,
+    double? value,
     String? entryId,
-  }) =>
-      _mock.commitLedgerEntry(
-        kind: kind,
-        periodLabel: periodLabel,
-        value: value,
-        entryId: entryId,
-      );
+    String? consumerAccountNo,
+    DateTime? capturedAt,
+    String? evidenceUrl,
+    double? billedImportKwh,
+    double? netBilledKwh,
+    double? tariffInr,
+    double? sanctionedLoadKw,
+  }) async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.postJson(
+      ApiEndpoints.advocateLedgerEntry,
+      body: {
+        'system_id': systemId,
+        'kind': kind.wire,
+        'period_label': periodLabel,
+        'value': ?value,
+        'entry_id': ?entryId,
+        if (evidenceUrl != null && kind == EvidenceKind.meterPhoto)
+          'meter_photo_url': evidenceUrl,
+        if (evidenceUrl != null && kind == EvidenceKind.billDocument)
+          'bill_document_url': evidenceUrl,
+        'captured_at': ?capturedAt?.toIso8601String(),
+        'consumer_account_no': ?consumerAccountNo,
+        'billed_import_kwh': ?billedImportKwh,
+        'net_billed_kwh': ?netBilledKwh,
+        'tariff_inr': ?tariffInr,
+        'sanctioned_load_kw': ?sanctionedLoadKw,
+      },
+    );
+    return LedgerEntry.fromJson(json);
+  }
 
   @override
-  Future<DisputePetition> generatePetition() => _mock.generatePetition();
+  Future<DisputePetition> generatePetition() async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.postJson(
+      ApiEndpoints.advocatePetition,
+      body: {'system_id': systemId},
+    );
+    return DisputePetition.fromJson(json);
+  }
 
   @override
-  Future<DisputePetition> submitPetition(String petitionId) =>
-      _mock.submitPetition(petitionId);
+  Future<DisputePetition> submitPetition(String petitionId) async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.postJson(
+      ApiEndpoints.advocatePetitionSubmit,
+      body: {'system_id': systemId, 'petition_id': petitionId},
+    );
+    return DisputePetition.fromJson(json);
+  }
+
+  @override
+  Future<DisputePetition> editPetitionPreview(
+    String petitionId,
+    String previewText,
+  ) async {
+    final systemId = await _resolveSystemId();
+    final json = await _client.postJson(
+      ApiEndpoints.advocatePetitionEdit,
+      body: {
+        'system_id': systemId,
+        'petition_id': petitionId,
+        'preview_text': previewText,
+      },
+    );
+    return DisputePetition.fromJson(json);
+  }
 }

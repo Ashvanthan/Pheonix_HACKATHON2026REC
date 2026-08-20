@@ -82,7 +82,20 @@ class PerformanceScreen extends ConsumerWidget {
                       RecommendationCard(
                         code: result.recommendationCode,
                         accent: StatusStyle.forPerformance(result.status).color,
+                        footnote: result.explanation,
                       ),
+
+                      if (result.lossBreakdown.isNotEmpty) ...[
+                        const SizedBox(height: AppSpace.xxl),
+                        SectionHeader(label: l10n.performanceLossBreakdown),
+                        _LossBreakdownCard(result: result, l10n: l10n),
+                      ],
+
+                      if (result.prediction != null) ...[
+                        const SizedBox(height: AppSpace.xxl),
+                        SectionHeader(label: l10n.performanceTomorrow),
+                        _PredictionCard(prediction: result.prediction!, l10n: l10n),
+                      ],
                       const SizedBox(height: AppSpace.xxl),
 
                       SectionHeader(label: l10n.performanceHistory),
@@ -312,6 +325,167 @@ class _LossCard extends StatelessWidget {
             icon: Icons.currency_rupee_rounded,
             valueColor: AppColors.coral,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Today's lost energy attributed across causes, one row per cause.
+///
+/// Additive to the contract — [PerformanceResult.lossBreakdown] is empty on
+/// older backends, so this card simply does not render then.
+class _LossBreakdownCard extends StatelessWidget {
+  const _LossBreakdownCard({required this.result, required this.l10n});
+
+  final PerformanceResult result;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [...result.lossBreakdown]
+      ..sort((a, b) => b.energyKwh.compareTo(a.energyKwh));
+
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) ...[
+              const SizedBox(height: AppSpace.md),
+              const Divider(color: AppColors.grid, height: 1),
+              const SizedBox(height: AppSpace.md),
+            ],
+            _LossBreakdownRow(component: rows[i], l10n: l10n),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LossBreakdownRow extends StatelessWidget {
+  const _LossBreakdownRow({required this.component, required this.l10n});
+
+  final PerformanceLossComponent component;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = StatusStyle.forCause(component.cause).color;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          margin: const EdgeInsets.only(top: 6),
+          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpace.sm),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.causeLabel(component.cause), style: AppText.bodyStrong),
+                  ),
+                  Text(Fmt.kwh(component.energyKwh), style: AppText.bodyStrong),
+                  const SizedBox(width: AppSpace.xs),
+                  Text(l10n.unitKwh, style: AppText.unit),
+                ],
+              ),
+              const SizedBox(height: AppSpace.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.performanceLossShare(Fmt.integer(component.sharePct.round())),
+                      style: AppText.caption,
+                    ),
+                  ),
+                  Text(
+                    component.recoverable
+                        ? l10n.performanceLossRecoverable
+                        : l10n.performanceLossUnrecoverable,
+                    style: AppText.caption.copyWith(
+                      color: component.recoverable ? AppColors.teal : AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tomorrow's expected generation and loss risk.
+class _PredictionCard extends StatelessWidget {
+  const _PredictionCard({required this.prediction, required this.l10n});
+
+  final PerformancePrediction prediction;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final riskColor = switch (prediction.riskLevel) {
+      'high' => AppColors.coral,
+      'medium' => AppColors.saffron,
+      _ => AppColors.teal,
+    };
+    final riskLabel = switch (prediction.riskLevel) {
+      'high' => l10n.performanceRiskHigh,
+      'medium' => l10n.performanceRiskMedium,
+      _ => l10n.performanceRiskLow,
+    };
+
+    return SurfaceCard(
+      borderColor: riskColor.withValues(alpha: 0.30),
+      backgroundColor: riskColor.withValues(alpha: 0.06),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          StatGrid(
+            children: [
+              StatTile(
+                label: l10n.performanceTomorrowGeneration,
+                value: Fmt.kwh(prediction.expectedGenerationKwh),
+                unit: l10n.unitKwh,
+              ),
+              StatTile(
+                label: l10n.performanceTomorrowLoss,
+                value: Fmt.kwh(prediction.expectedLossKwh),
+                unit: l10n.unitKwh,
+                valueColor: prediction.expectedLossKwh > 0 ? AppColors.coral : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.md),
+          Row(
+            children: [
+              StatusChip(label: riskLabel, style: StatusStyle.raw(riskColor)),
+              if (prediction.preventable) ...[
+                const SizedBox(width: AppSpace.sm),
+                StatusChip(
+                  label: l10n.performanceRiskPreventable,
+                  style: StatusStyle.raw(AppColors.teal),
+                ),
+              ],
+            ],
+          ),
+          if (prediction.advice.trim().isNotEmpty) ...[
+            const SizedBox(height: AppSpace.md),
+            Text(
+              prediction.advice,
+              style: AppText.body.copyWith(color: AppColors.textSecondary, height: 1.45),
+            ),
+          ],
         ],
       ),
     );

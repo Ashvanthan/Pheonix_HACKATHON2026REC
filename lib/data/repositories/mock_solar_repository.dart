@@ -107,8 +107,15 @@ class MockSolarRepository implements SolarRepository {
   Future<LedgerEntry> commitLedgerEntry({
     required EvidenceKind kind,
     required String periodLabel,
-    required double value,
+    double? value,
     String? entryId,
+    String? consumerAccountNo,
+    DateTime? capturedAt,
+    String? evidenceUrl,
+    double? billedImportKwh,
+    double? netBilledKwh,
+    double? tariffInr,
+    double? sanctionedLoadKw,
   }) async {
     await _latency;
 
@@ -119,11 +126,16 @@ class MockSolarRepository implements SolarRepository {
     final field = kind == EvidenceKind.meterPhoto
         ? 'meter_export_kwh'
         : 'billed_credit_kwh';
+    final urlField = kind == EvidenceKind.meterPhoto
+        ? 'meter_photo_url'
+        : 'bill_document_url';
 
     late Map<String, dynamic> row;
     if (index >= 0) {
       row = Map<String, dynamic>.from(entries[index]);
-      row[field] = value;
+      // `value` is null for an account-number-only commit — leave the
+      // existing reading on this field untouched rather than overwrite it.
+      if (value != null) row[field] = value;
       entries[index] = row;
     } else {
       // A period the ledger has not seen yet: the other half of the evidence is
@@ -138,12 +150,21 @@ class MockSolarRepository implements SolarRepository {
         'tariff_inr': 6.5,
         'status': 'AWAITING_EVIDENCE',
         'anomaly_class': 'NONE',
-        field: value,
+        field: ?value,
       };
       entries.add(row);
     }
 
+    if (evidenceUrl != null) row[urlField] = evidenceUrl;
+    if (capturedAt != null) row['captured_at'] = capturedAt.toIso8601String();
+    if (consumerAccountNo != null) row['consumer_account_no'] = consumerAccountNo;
+    if (billedImportKwh != null) row['billed_import_kwh'] = billedImportKwh;
+    if (netBilledKwh != null) row['net_billed_kwh'] = netBilledKwh;
+    if (tariffInr != null) row['tariff_inr'] = tariffInr;
+    if (sanctionedLoadKw != null) row['sanctioned_load_kw'] = sanctionedLoadKw;
+
     _reconcile(row);
+    _recomputeBill(row);
     _recomputeTotals();
     return LedgerEntry.fromJson(row);
   }
@@ -172,6 +193,59 @@ class MockSolarRepository implements SolarRepository {
     }
   }
 
+  /// Runs the same four-step net-metering sum the backend does, so mock mode
+  /// renders the identical breakdown fields rather than a hole where the bill
+  /// should be.
+  ///
+  ///   netBilledUnits = max(0, import − creditedExport)
+  ///   energyCharge   = netBilledUnits × rate
+  ///   fixedCharges   = sanctionedLoad × ratePerKw
+  ///   total          = energyCharge + fixedCharges
+  ///
+  /// `under_credited_units` is computed alongside but never added into the
+  /// total — it is the dispute figure, not a charge.
+  static void _recomputeBill(Map<String, dynamic> row) {
+    final meter = (row['meter_export_kwh'] as num?)?.toDouble() ?? 0;
+    final credited = (row['billed_credit_kwh'] as num?)?.toDouble() ?? 0;
+
+    row['under_credited_units'] = (meter > 0 && credited > 0)
+        ? double.parse((meter - credited).toStringAsFixed(3))
+        : null;
+
+    final import = (row['billed_import_kwh'] as num?)?.toDouble();
+    if (import == null) {
+      row['import_units'] = null;
+      row['net_billed_units'] = null;
+      row['energy_charge_inr'] = null;
+      row['fixed_charges_inr'] = null;
+      row['total_amount_payable_inr'] = null;
+      row['bill_unavailable_reason'] =
+          'No import units recorded for this cycle — upload the DISCOM bill '
+          'so the amount payable can be computed.';
+      return;
+    }
+
+    final rate = (row['tariff_inr'] as num?)?.toDouble() ?? 6.5;
+    final load = (row['sanctioned_load_kw'] as num?)?.toDouble() ?? 4.0;
+
+    final net = (import - credited).clamp(0.0, double.infinity);
+    final energy = double.parse((net * rate).toStringAsFixed(2));
+    final fixed = double.parse((load * _mockFixedChargePerKw).toStringAsFixed(2));
+
+    row['import_units'] = import;
+    row['export_units_credited'] = credited;
+    row['net_billed_units'] = double.parse(net.toStringAsFixed(3));
+    row['energy_rate_inr'] = rate;
+    row['energy_charge_inr'] = energy;
+    row['fixed_charges_inr'] = fixed;
+    row['total_amount_payable_inr'] =
+        double.parse((energy + fixed).toStringAsFixed(2));
+    row['bill_unavailable_reason'] = null;
+  }
+
+  /// Mirrors the backend's `fixed_charge_per_kw_inr` default.
+  static const double _mockFixedChargePerKw = 100.0;
+
   void _recomputeTotals() {
     final entries =
         (_auditState['entries'] as List).cast<Map<String, dynamic>>();
@@ -187,7 +261,7 @@ class MockSolarRepository implements SolarRepository {
 
     _auditState['total_discrepancy_kwh'] =
         double.parse(kwh.toStringAsFixed(1));
-    _auditState['recoverable_inr'] = double.parse((kwh * 6.5).toStringAsFixed(2));
+    _auditState['recoverable_inr'] = double.parse((kwh * 4.5).toStringAsFixed(2));
     _auditState['under_credited_months'] = under.length;
     _auditState['dispute_ready'] = under.length >= 2;
     _auditState['status'] = under.isEmpty ? 'verified' : 'discrepancy';
@@ -217,6 +291,17 @@ class MockSolarRepository implements SolarRepository {
       }
     }
 
+    return DisputePetition.fromJson(petition);
+  }
+
+  @override
+  Future<DisputePetition> editPetitionPreview(
+    String petitionId,
+    String previewText,
+  ) async {
+    await _latency;
+    final petition = _petition ??= MockFixtures.petition();
+    petition['preview_text'] = previewText;
     return DisputePetition.fromJson(petition);
   }
 }

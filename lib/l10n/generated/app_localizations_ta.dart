@@ -178,6 +178,41 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் அமைப்பு தரவை அனுப்பியதும் முடிவுகள் இங்கே தோன்றும்.';
 
   @override
+  String get performanceLossBreakdown => 'இன்றைய இழப்பு பிரிவு';
+
+  @override
+  String performanceLossShare(String percent) {
+    return 'இன்றைய இழப்பில் $percent%';
+  }
+
+  @override
+  String get performanceLossRecoverable => 'மீட்டெடுக்கக்கூடியது';
+
+  @override
+  String get performanceLossUnrecoverable => 'மீட்டெடுக்க முடியாதது';
+
+  @override
+  String get performanceTomorrow => 'நாளையத்தின் முன்னோட்டம்';
+
+  @override
+  String get performanceTomorrowGeneration => 'எதிர்பார்க்கப்படும் உற்பத்தி';
+
+  @override
+  String get performanceTomorrowLoss => 'எதிர்பார்க்கப்படும் இழப்பு';
+
+  @override
+  String get performanceRiskLow => 'குறைந்த ஆபத்து';
+
+  @override
+  String get performanceRiskMedium => 'நடுத்தர ஆபத்து';
+
+  @override
+  String get performanceRiskHigh => 'அதிக ஆபத்து';
+
+  @override
+  String get performanceRiskPreventable => 'தடுக்கக்கூடியது';
+
+  @override
   String get forecastTitle => 'முன்னறிவிப்பு';
 
   @override
@@ -285,6 +320,47 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get billTitle => 'கட்டண விவரம்';
+
+  @override
+  String get billImportUnits => 'பெறப்பட்ட யூனிட்கள்';
+
+  @override
+  String get billExportUnitsCredited => 'அனுப்பிய யூனிட்கள் (வரவு)';
+
+  @override
+  String get billNetBilledUnits => 'நிகர கட்டண யூனிட்கள்';
+
+  @override
+  String get billEnergyCharge => 'மின்சார கட்டணம்';
+
+  @override
+  String get billFixedCharges => 'நிலையான கட்டணம்';
+
+  @override
+  String get billTotalPayable => 'மொத்தம் செலுத்த வேண்டியது';
+
+  @override
+  String billRateNote(String rate, String load) {
+    return 'ஒரு யூனிட் $rate · $load kW அனுமதிக்கப்பட்ட சுமை';
+  }
+
+  @override
+  String get billUnderCreditedTitle => 'வரவு வைக்காத யூனிட்கள்';
+
+  @override
+  String billUnderCreditedBody(String units) {
+    return 'உங்கள் மீட்டர் காட்டியதை விட $units kWh குறைவாகவே மின்வாரியம் வரவு வைத்துள்ளது. இது தனி புகார் தொகை — மேலே உள்ள செலுத்த வேண்டிய தொகையை இது மாற்றாது.';
+  }
+
+  @override
+  String get billUnavailable => 'செலுத்த வேண்டிய தொகை இன்னும் இல்லை';
+
+  @override
+  String get billUnavailableBody =>
+      'இந்த மாதத்தின் மின்கட்டண ரசீதை பதிவேற்றவும், அதில் இருந்து யூனிட்களும் விலையும் படிக்கப்படும்.';
 
   @override
   String get auditHealthBalanced => 'சமநிலை';
@@ -532,6 +608,36 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get petitionDisclaimer =>
       'தாக்கல் செய்வதற்கு முன் ஒவ்வொரு எண்ணையும் சரிபாருங்கள். இதை உங்கள் பெயரிலேயே சமர்ப்பிக்கிறீர்கள்.';
+
+  @override
+  String get petitionUpload => 'பதிவேற்று';
+
+  @override
+  String get petitionEditPreview => 'இந்த உரையைத் திருத்து';
+
+  @override
+  String get petitionSavePreview => 'சேமி';
+
+  @override
+  String get petitionCancelPreview => 'ரத்துசெய்';
+
+  @override
+  String get petitionAccountNoLabel => 'நுகர்வோர் கணக்கு எண்';
+
+  @override
+  String get petitionAccountNoHint => 'எ.கா. 072440121782';
+
+  @override
+  String get petitionAccountNoSave => 'சேமி';
+
+  @override
+  String get petitionAccountNoSaved => 'நுகர்வோர் கணக்கு எண் சேமிக்கப்பட்டது';
+
+  @override
+  String get petitionPreviewSaved => 'மனு உரை புதுப்பிக்கப்பட்டது';
+
+  @override
+  String get petitionEvidenceSaved => 'இந்த மனுவில் ஆதாரம் சேர்க்கப்பட்டது';
 
   @override
   String get alertsTitle => 'எச்சரிக்கைகள்';

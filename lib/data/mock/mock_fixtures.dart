@@ -138,22 +138,26 @@ class MockFixtures {
   static List<Map<String, dynamic>> auditLedger() {
     final now = DateTime.now();
 
-    // meter export, billed credit, expected physics yield.
+    // meter export, billed credit, expected physics yield, billed import.
+    //
+    // The fourth column is the DISCOM's import register — the input the amount
+    // payable is computed from. The last row reproduces the reference cycle
+    // exactly: import 195, credited 120 -> 75 net billed units.
     const rows = <List<double>>[
-      [128.0, 128.0, 131.0],
-      [142.0, 142.0, 145.0],
-      [155.0, 155.0, 158.0],
-      [168.0, 168.0, 170.0],
-      [174.0, 174.0, 176.0],
-      [161.0, 161.0, 164.0],
-      [118.0, 118.0, 121.0],
-      [96.0, 96.0, 99.0],
-      [104.0, 104.0, 107.0],
+      [128.0, 128.0, 131.0, 210.0],
+      [142.0, 142.0, 145.0, 205.0],
+      [155.0, 155.0, 158.0, 198.0],
+      [168.0, 168.0, 170.0, 190.0],
+      [174.0, 174.0, 176.0, 186.0],
+      [161.0, 161.0, 164.0, 192.0],
+      [118.0, 118.0, 121.0, 214.0],
+      [96.0, 96.0, 99.0, 226.0],
+      [104.0, 104.0, 107.0, 220.0],
       // The drift begins — physics still agrees with the meter, so the gap is
       // the utility's, not the roof's.
-      [126.0, 114.0, 129.0],
-      [138.0, 121.0, 141.0],
-      [120.0, 105.0, 123.0],
+      [126.0, 114.0, 129.0, 208.0],
+      [138.0, 121.0, 141.0, 202.0],
+      [165.0, 120.0, 168.0, 195.0],
     ];
 
     const monthNames = [
@@ -168,8 +172,20 @@ class MockFixtures {
       final meter = rows[i][0];
       final billed = rows[i][1];
       final expected = rows[i][2];
+      final importUnits = rows[i][3];
       final gap = meter - billed;
       final underCredited = gap > 0.05;
+
+      // The DISCOM's four-step sum, on the CREDITED export — never the meter's.
+      // A cycle's `under_credited_units` sits beside the total, never inside
+      // it: the utility's demand stands until a grievance succeeds.
+      const rate = 4.5;
+      const sanctionedLoadKw = 4.0;
+      const fixedChargePerKw = 100.0;
+      final netBilledUnits = (importUnits - billed).clamp(0.0, double.infinity);
+      final energyCharge =
+          double.parse((netBilledUnits * rate).toStringAsFixed(2));
+      const fixedCharges = sanctionedLoadKw * fixedChargePerKw;
 
       return {
         'id': 'ledger_${start.year}_${start.month.toString().padLeft(2, '0')}',
@@ -178,7 +194,19 @@ class MockFixtures {
         'meter_export_kwh': meter,
         'billed_credit_kwh': billed,
         'expected_yield_kwh': expected,
-        'tariff_inr': 6.5,
+        'tariff_inr': rate,
+        'billed_import_kwh': importUnits,
+        'net_billed_kwh': netBilledUnits,
+        'sanctioned_load_kw': sanctionedLoadKw,
+        'import_units': importUnits,
+        'export_units_credited': billed,
+        'net_billed_units': netBilledUnits,
+        'energy_rate_inr': rate,
+        'energy_charge_inr': energyCharge,
+        'fixed_charges_inr': fixedCharges,
+        'total_amount_payable_inr':
+            double.parse((energyCharge + fixedCharges).toStringAsFixed(2)),
+        'under_credited_units': double.parse(gap.toStringAsFixed(3)),
         'status': underCredited ? 'UNDER_CREDITED' : 'MATCHED',
         'anomaly_class': underCredited ? 'DISCOM_BILLING_ERROR' : 'NONE',
         'meter_photo_url': 'https://example.invalid/evidence/meter_$monthsBack.jpg',
@@ -211,7 +239,9 @@ class MockFixtures {
     return {
       'agent_type': 'advocate',
       'status': under.isEmpty ? 'verified' : 'discrepancy',
-      'recoverable_inr': double.parse((totalKwh * 6.5).toStringAsFixed(2)),
+      // At the ledger rows' own rate, so the headline figure and the per-row
+      // loss figures beneath it are derived from the same number.
+      'recoverable_inr': double.parse((totalKwh * 4.5).toStringAsFixed(2)),
       'under_credited_months': under.length,
       'total_discrepancy_kwh': double.parse(totalKwh.toStringAsFixed(1)),
       'dispute_ready': under.length >= 2,
@@ -221,7 +251,7 @@ class MockFixtures {
       'discom_name': 'TANGEDCO',
       'consumer_account_no': '11-223-4455-6677',
       'capacity_kw': 5.0,
-      'tariff_inr': 6.5,
+      'tariff_inr': 4.5,
       'generated_at': _isoTimestamp(DateTime.now().toUtc()),
       'entries': ledger,
     };
@@ -299,16 +329,29 @@ class MockFixtures {
         'Section 62(6), Electricity Act, 2003 — refund with interest where a '
             'licensee has recovered in excess of the approved tariff.',
       ],
+      // Deliberately mixed present/missing. The petition sheet only offers its
+      // upload and account-number controls for attachments it does NOT have,
+      // so a fixture claiming everything is already attached would hide those
+      // controls entirely in mock mode and make the flow untestable without a
+      // live backend.
       'attachments': [
         {
           'label': 'Net-meter photographs with EXIF timestamps',
-          'is_present': true,
-          'detail': '${disputable.length} readings, capture times verified',
+          'is_present': false,
+          'detail': 'No photograph attached yet',
+          'kind': 'meter_photo',
         },
         {
           'label': 'DISCOM bill copies for the disputed cycles',
           'is_present': true,
           'detail': '${disputable.length} PDF documents',
+          'kind': 'bill_document',
+        },
+        {
+          'label': 'Consumer account number',
+          'is_present': false,
+          'detail': 'Not yet captured from a bill upload.',
+          'kind': 'account_number',
         },
         {
           'label': '12-month meter-versus-bill audit table',

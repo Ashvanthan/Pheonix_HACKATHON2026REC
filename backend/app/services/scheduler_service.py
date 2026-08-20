@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from app.core.config import settings
 from app.schemas.performance import PerformanceAnalyzeRequest
@@ -33,6 +33,41 @@ from app.services.db_service import db
 from app.services.simulator_service import SystemProfile
 
 logger = logging.getLogger(__name__)
+
+# IST is UTC+5:30. The simulator's own solar-elevation model reads the
+# timestamp as UTC and adds this offset internally (see
+# TelemetrySimulator._clear_sky_ghi), so anchoring "midday" here means
+# anchoring the UTC instant that maps to 12:00 IST.
+_IST_OFFSET = timedelta(hours=5, minutes=30)
+_DEMO_LOCAL_NOON = time(hour=12)
+
+# The window of real time this process has been running is folded into a
+# single simulated day, centred on local noon, so every tick still gets a
+# distinct, increasing timestamp (needed for the history chart and for the
+# soiling/shading trend logic) instead of every tick landing on the exact
+# same instant.
+_demo_clock_started: datetime | None = None
+
+
+def _demo_tick_timestamp() -> datetime:
+    """A UTC instant that always reads as full daylight IST to the simulator.
+
+    Real-world wall-clock time is irrelevant to a hackathon demo — a jury
+    opening the app at 9pm should still see live daylight generation, not a
+    truthful-but-unhelpful bank of zeros. Elapsed process time is added on
+    top of a fixed local-noon anchor, so successive ticks still move forward
+    in time (distinct history points, plausible soiling/cloud drift) while
+    staying pinned within the plateau of the daylight curve.
+    """
+    global _demo_clock_started
+    now_utc = datetime.now(timezone.utc)
+    if _demo_clock_started is None:
+        _demo_clock_started = now_utc
+
+    local_now = now_utc + _IST_OFFSET
+    local_noon = datetime.combine(local_now.date(), _DEMO_LOCAL_NOON, tzinfo=timezone.utc)
+    elapsed = now_utc - _demo_clock_started
+    return local_noon - _IST_OFFSET + elapsed
 
 # Populated by `load_monitored_systems()` at startup. Left as a module-level
 # list rather than a function return value because api/performance.py looks
@@ -145,7 +180,8 @@ async def run_once(profile: SystemProfile) -> None:
     from app.agents import performance_agent
 
     sim = simulator_service.get_simulator(profile)
-    sample = sim.tick()
+    tick_ts = _demo_tick_timestamp() if settings.demo_force_daylight else None
+    sample = sim.tick(tick_ts)
 
     # Persist the raw reading first, so the trail is complete even if the
     # diagnosis below fails.

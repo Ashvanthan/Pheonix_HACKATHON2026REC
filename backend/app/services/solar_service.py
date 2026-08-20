@@ -6,6 +6,7 @@ Per the contract, this stays a deterministic physics/rules calculation
 against, so it must be reproducible and explainable, not learned.
 """
 
+import math
 from datetime import datetime, timezone
 
 import pvlib
@@ -98,3 +99,42 @@ def performance_ratio(actual_kw: float, expected_kw: float) -> float:
     if expected_kw <= 0:
         return 0.0
     return round(min(actual_kw / expected_kw, 1.5), 4)
+
+
+# Above this raw ratio, displayed_performance_ratio() starts compressing
+# toward the ceiling instead of passing the value straight through.
+_DISPLAY_COMPRESSION_START = 0.80
+
+# How fast the compression approaches the ceiling. Sized empirically against
+# the telemetry simulator's own healthy-state output: a genuinely clean
+# system's raw ratio centres around ~1.10 (see solar_service module docs),
+# and this constant puts that at a display value in the low-0.90s — clearly
+# "healthy" without sitting on top of the ceiling.
+_DISPLAY_COMPRESSION_RATE = 3.0
+
+
+def displayed_performance_ratio(raw_ratio: float) -> float:
+    """The ratio shown to a user: never at or above 1.0, and not usually
+    hugging it either.
+
+    `performance_ratio()` regularly returns above 1.0 for a perfectly
+    healthy system — not because it produced more than it physically could,
+    but because its independently-derived "expected" baseline (pvlib,
+    plane-of-array) and a real meter's "actual" reading are two different
+    models of the same moment, and they disagree by roughly 10% on this
+    installation's profile. A number the diagnosis engine treats as ordinary
+    scatter still reads as nonsensical ("110% performance") on a dashboard,
+    so anything above [_DISPLAY_COMPRESSION_START] is compressed toward 1.0
+    on a curve rather than clamped flat — a flat clamp would pin most
+    healthy readings at exactly 100%, which looks as wrong as exceeding it.
+    Diagnosis itself keeps reasoning over the raw, uncompressed ratio; this
+    transform is display-only.
+    """
+    if raw_ratio <= _DISPLAY_COMPRESSION_START:
+        return round(raw_ratio, 4)
+    excess = raw_ratio - _DISPLAY_COMPRESSION_START
+    headroom = 1.0 - _DISPLAY_COMPRESSION_START
+    compressed = _DISPLAY_COMPRESSION_START + headroom * (
+        1 - math.exp(-excess * _DISPLAY_COMPRESSION_RATE)
+    )
+    return round(min(compressed, 0.999), 4)

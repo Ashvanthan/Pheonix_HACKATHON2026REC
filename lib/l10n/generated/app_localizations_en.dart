@@ -175,6 +175,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Results appear here once your system reports telemetry.';
 
   @override
+  String get performanceLossBreakdown => 'Today\'s loss breakdown';
+
+  @override
+  String performanceLossShare(String percent) {
+    return '$percent% of today\'s loss';
+  }
+
+  @override
+  String get performanceLossRecoverable => 'Recoverable';
+
+  @override
+  String get performanceLossUnrecoverable => 'Not recoverable';
+
+  @override
+  String get performanceTomorrow => 'Tomorrow\'s outlook';
+
+  @override
+  String get performanceTomorrowGeneration => 'Expected generation';
+
+  @override
+  String get performanceTomorrowLoss => 'Expected loss';
+
+  @override
+  String get performanceRiskLow => 'Low risk';
+
+  @override
+  String get performanceRiskMedium => 'Medium risk';
+
+  @override
+  String get performanceRiskHigh => 'High risk';
+
+  @override
+  String get performanceRiskPreventable => 'Preventable';
+
+  @override
   String get forecastTitle => 'Forecast';
 
   @override
@@ -282,6 +317,47 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get billTitle => 'Bill breakdown';
+
+  @override
+  String get billImportUnits => 'Import Units';
+
+  @override
+  String get billExportUnitsCredited => 'Export Units (Credited)';
+
+  @override
+  String get billNetBilledUnits => 'Net Billed Units';
+
+  @override
+  String get billEnergyCharge => 'Energy Charge';
+
+  @override
+  String get billFixedCharges => 'Fixed Charges';
+
+  @override
+  String get billTotalPayable => 'TOTAL AMOUNT PAYABLE';
+
+  @override
+  String billRateNote(String rate, String load) {
+    return 'At $rate per unit · $load kW sanctioned load';
+  }
+
+  @override
+  String get billUnderCreditedTitle => 'Under-credited units';
+
+  @override
+  String billUnderCreditedBody(String units) {
+    return 'Your meter recorded $units kWh more export than the DISCOM credited. This is a separate dispute figure — it does not change the amount payable above.';
+  }
+
+  @override
+  String get billUnavailable => 'No amount payable yet';
+
+  @override
+  String get billUnavailableBody =>
+      'Upload this cycle\'s DISCOM bill so the import units and rate can be read.';
 
   @override
   String get auditHealthBalanced => 'Balanced';
@@ -526,6 +602,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get petitionDisclaimer =>
       'Review every figure before filing. You are submitting this in your own name.';
+
+  @override
+  String get petitionUpload => 'Upload';
+
+  @override
+  String get petitionEditPreview => 'Edit this text';
+
+  @override
+  String get petitionSavePreview => 'Save';
+
+  @override
+  String get petitionCancelPreview => 'Cancel';
+
+  @override
+  String get petitionAccountNoLabel => 'Consumer account number';
+
+  @override
+  String get petitionAccountNoHint => 'e.g. 072440121782';
+
+  @override
+  String get petitionAccountNoSave => 'Save';
+
+  @override
+  String get petitionAccountNoSaved => 'Consumer account number saved';
+
+  @override
+  String get petitionPreviewSaved => 'Petition text updated';
+
+  @override
+  String get petitionEvidenceSaved => 'Evidence added to this petition';
 
   @override
   String get alertsTitle => 'Alerts';

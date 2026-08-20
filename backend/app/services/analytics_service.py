@@ -7,6 +7,7 @@ diagnosis answers on its own:
   * "Why did I lose the energy?"      -> attribute_losses()
   * "Will I lose energy tomorrow?"    -> predict_tomorrow()
   * "How is my system doing overall?" -> build_report()
+  * "How much have I made today?"     -> today_energy_kwh()
 
 All three are deterministic. The LLM writes prose *about* these numbers
 elsewhere; it never produces them, because an owner deciding whether to pay
@@ -310,3 +311,66 @@ def build_report(
         dominant_cause=dominant,
         breakdown=breakdown,
     )
+
+
+# IST is UTC+5:30. "Today" on a dashboard means the user's local day, not the
+# UTC one — at 02:00 IST those differ, and integrating from UTC midnight would
+# quietly fold the previous evening's generation into this morning's figure.
+_IST_OFFSET = timedelta(hours=5, minutes=30)
+
+
+def today_energy_kwh(
+    rows: Sequence[dict],
+    *,
+    now: datetime | None = None,
+    interval_hours: float = 0.5,
+) -> float:
+    """Energy generated since local midnight today, in kWh.
+
+    Integrates stored `pv_readings` rectangularly at the half-hourly logging
+    cadence, the same convention `attribute_losses` and `build_report` use.
+
+    Row shapes are normalised through `rows_to_readings`, so both the
+    `actual_power_kw` this backend writes and the `ac_power_kw` the seeded
+    Firestore documents carry are read correctly — the field-name split that
+    once made every seeded reading integrate to zero.
+
+    Returns 0.0, never None, when nothing has been logged yet: a system that
+    has generated nothing today has generated 0.0 kWh, and a null here would
+    render as an empty tile rather than an honest zero.
+
+    On `demo_force_daylight`: the scheduler pins simulated ticks to an instant
+    that reads as local noon *of the current local date* (see
+    `scheduler_service._demo_tick_timestamp`), so those rows land inside
+    today's window normally and need no special handling. What they do NOT do
+    is span a real morning — a process started ten minutes ago has only the
+    handful of ticks it has actually taken. Multiplying those by the half-hour
+    interval would claim a full half-hour of output for each, so the result is
+    additionally capped at what the elapsed local day could physically have
+    produced at the observed average power. Without that, a demo opened at
+    09:00 could report more energy than the sun had yet delivered.
+    """
+    from app.services.diagnosis_service import rows_to_readings
+
+    now_utc = now or datetime.now(timezone.utc)
+    if now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=timezone.utc)
+
+    local_now = now_utc + _IST_OFFSET
+    local_midnight = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    window_start = local_midnight - _IST_OFFSET
+
+    readings = [r for r in rows_to_readings(rows) if r.timestamp >= window_start]
+    if not readings:
+        return 0.0
+
+    energy = sum(max(r.actual_power_kw, 0.0) for r in readings) * interval_hours
+
+    # The physical ceiling described above: average observed power over the
+    # hours of local day that have actually elapsed.
+    elapsed_hours = max((local_now - local_midnight).total_seconds() / 3600.0, 0.0)
+    if elapsed_hours > 0:
+        mean_kw = statistics.fmean(max(r.actual_power_kw, 0.0) for r in readings)
+        energy = min(energy, mean_kw * elapsed_hours)
+
+    return round(energy, 2)

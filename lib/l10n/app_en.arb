@@ -67,6 +67,20 @@
   "performanceHistory": "Recent days",
   "performanceHistoryEmpty": "No performance history yet.",
   "performanceHistoryEmptyBody": "Results appear here once your system reports telemetry.",
+  "performanceLossBreakdown": "Today's loss breakdown",
+  "performanceLossShare": "{percent}% of today's loss",
+  "@performanceLossShare": {
+    "placeholders": { "percent": { "type": "String" } }
+  },
+  "performanceLossRecoverable": "Recoverable",
+  "performanceLossUnrecoverable": "Not recoverable",
+  "performanceTomorrow": "Tomorrow's outlook",
+  "performanceTomorrowGeneration": "Expected generation",
+  "performanceTomorrowLoss": "Expected loss",
+  "performanceRiskLow": "Low risk",
+  "performanceRiskMedium": "Medium risk",
+  "performanceRiskHigh": "High risk",
+  "performanceRiskPreventable": "Preventable",
 
   "forecastTitle": "Forecast",
   "forecastSubtitle": "Next 7 days of generation vs your usage",
@@ -105,6 +119,24 @@
   "@auditMonthsShort": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "billTitle": "Bill breakdown",
+  "billImportUnits": "Import Units",
+  "billExportUnitsCredited": "Export Units (Credited)",
+  "billNetBilledUnits": "Net Billed Units",
+  "billEnergyCharge": "Energy Charge",
+  "billFixedCharges": "Fixed Charges",
+  "billTotalPayable": "TOTAL AMOUNT PAYABLE",
+  "billRateNote": "At {rate} per unit · {load} kW sanctioned load",
+  "@billRateNote": {
+    "placeholders": { "rate": { "type": "String" }, "load": { "type": "String" } }
+  },
+  "billUnderCreditedTitle": "Under-credited units",
+  "billUnderCreditedBody": "Your meter recorded {units} kWh more export than the DISCOM credited. This is a separate dispute figure — it does not change the amount payable above.",
+  "@billUnderCreditedBody": {
+    "placeholders": { "units": { "type": "String" } }
+  },
+  "billUnavailable": "No amount payable yet",
+  "billUnavailableBody": "Upload this cycle's DISCOM bill so the import units and rate can be read.",
   "auditHealthBalanced": "Balanced",
   "auditHealthLogged": "Discrepancy logged",
   "auditHealthDisputeReady": "Dispute ready",
@@ -189,6 +221,16 @@
   "petitionNotReady": "Not enough evidence yet",
   "petitionNotReadyBody": "Log at least two under-credited cycles before filing. A single month is usually settled faster by asking the DISCOM directly.",
   "petitionDisclaimer": "Review every figure before filing. You are submitting this in your own name.",
+  "petitionUpload": "Upload",
+  "petitionEditPreview": "Edit this text",
+  "petitionSavePreview": "Save",
+  "petitionCancelPreview": "Cancel",
+  "petitionAccountNoLabel": "Consumer account number",
+  "petitionAccountNoHint": "e.g. 072440121782",
+  "petitionAccountNoSave": "Save",
+  "petitionAccountNoSaved": "Consumer account number saved",
+  "petitionPreviewSaved": "Petition text updated",
+  "petitionEvidenceSaved": "Evidence added to this petition",
 
   "alertsTitle": "Alerts",
   "alertsEmpty": "No alerts.",

@@ -25,6 +25,18 @@ class LedgerEntry {
     this.billDocumentUrl,
     this.capturedAt,
     this.consumerAccountNo,
+    this.billedImportKwh,
+    this.netBilledKwh,
+    this.sanctionedLoadKw,
+    this.importUnits,
+    this.exportUnitsCredited,
+    this.netBilledUnits,
+    this.energyRateInr,
+    this.energyChargeInr,
+    this.fixedChargesInr,
+    this.totalAmountPayableInr,
+    this.underCreditedUnits,
+    this.billUnavailableReason,
   });
 
   final String id;
@@ -63,6 +75,47 @@ class LedgerEntry {
 
   final String? consumerAccountNo;
 
+  // ── The bill's own inputs, off the parsed DISCOM document ──────────────
+  /// Units the DISCOM billed as imported this cycle. The missing half of the
+  /// net-metering sum: without it there is no amount payable to show.
+  final double? billedImportKwh;
+  final double? netBilledKwh;
+
+  /// Contracted demand printed on the bill ("Sanctioned Load: 4 KW"). Not the
+  /// panel array's rating — the two are different quantities and are never
+  /// substituted for one another.
+  final double? sanctionedLoadKw;
+
+  // ── The computed bill breakdown (server-side; the app never sums it) ────
+  // Null together when the backend could not compute an honest bill; see
+  // [billUnavailableReason]. A null here means "unknown", never "zero".
+  final double? importUnits;
+  final double? exportUnitsCredited;
+  final double? netBilledUnits;
+  final double? energyRateInr;
+  final double? energyChargeInr;
+  final double? fixedChargesInr;
+  final double? totalAmountPayableInr;
+
+  /// Physical meter export minus DISCOM-credited export.
+  ///
+  /// ANALYSIS ONLY. This is the dispute figure, and it is deliberately not part
+  /// of the charge breakdown: the DISCOM's demand stands at
+  /// [totalAmountPayableInr] until a grievance succeeds, so showing it as a
+  /// charge line would misstate what the user actually owes today.
+  final double? underCreditedUnits;
+
+  /// Why no breakdown is available, when there isn't one.
+  final String? billUnavailableReason;
+
+  /// True only when every figure the breakdown displays is present.
+  bool get hasBillBreakdown =>
+      importUnits != null &&
+      netBilledUnits != null &&
+      energyChargeInr != null &&
+      fixedChargesInr != null &&
+      totalAmountPayableInr != null;
+
   factory LedgerEntry.fromJson(Map<String, dynamic> json) {
     return LedgerEntry(
       id: asString(json['id']),
@@ -78,6 +131,18 @@ class LedgerEntry {
       billDocumentUrl: asStringOrNull(json['bill_document_url']),
       capturedAt: asDateTimeOrNull(json['captured_at']),
       consumerAccountNo: asStringOrNull(json['consumer_account_no']),
+      billedImportKwh: asDoubleOrNull(json['billed_import_kwh']),
+      netBilledKwh: asDoubleOrNull(json['net_billed_kwh']),
+      sanctionedLoadKw: asDoubleOrNull(json['sanctioned_load_kw']),
+      importUnits: asDoubleOrNull(json['import_units']),
+      exportUnitsCredited: asDoubleOrNull(json['export_units_credited']),
+      netBilledUnits: asDoubleOrNull(json['net_billed_units']),
+      energyRateInr: asDoubleOrNull(json['energy_rate_inr']),
+      energyChargeInr: asDoubleOrNull(json['energy_charge_inr']),
+      fixedChargesInr: asDoubleOrNull(json['fixed_charges_inr']),
+      totalAmountPayableInr: asDoubleOrNull(json['total_amount_payable_inr']),
+      underCreditedUnits: asDoubleOrNull(json['under_credited_units']),
+      billUnavailableReason: asStringOrNull(json['bill_unavailable_reason']),
     );
   }
 
@@ -95,6 +160,22 @@ class LedgerEntry {
         if (billDocumentUrl != null) 'bill_document_url': billDocumentUrl,
         if (capturedAt != null) 'captured_at': capturedAt!.toIso8601String(),
         if (consumerAccountNo != null) 'consumer_account_no': consumerAccountNo,
+        if (billedImportKwh != null) 'billed_import_kwh': billedImportKwh,
+        if (netBilledKwh != null) 'net_billed_kwh': netBilledKwh,
+        if (sanctionedLoadKw != null) 'sanctioned_load_kw': sanctionedLoadKw,
+        if (importUnits != null) 'import_units': importUnits,
+        if (exportUnitsCredited != null)
+          'export_units_credited': exportUnitsCredited,
+        if (netBilledUnits != null) 'net_billed_units': netBilledUnits,
+        if (energyRateInr != null) 'energy_rate_inr': energyRateInr,
+        if (energyChargeInr != null) 'energy_charge_inr': energyChargeInr,
+        if (fixedChargesInr != null) 'fixed_charges_inr': fixedChargesInr,
+        if (totalAmountPayableInr != null)
+          'total_amount_payable_inr': totalAmountPayableInr,
+        if (underCreditedUnits != null)
+          'under_credited_units': underCreditedUnits,
+        if (billUnavailableReason != null)
+          'bill_unavailable_reason': billUnavailableReason,
       };
 
   /// Meter export minus billed credit. Positive means under-credited.

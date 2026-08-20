@@ -410,6 +410,72 @@ abstract class AppLocalizations {
   /// **'Results appear here once your system reports telemetry.'**
   String get performanceHistoryEmptyBody;
 
+  /// No description provided for @performanceLossBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s loss breakdown'**
+  String get performanceLossBreakdown;
+
+  /// No description provided for @performanceLossShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of today\'s loss'**
+  String performanceLossShare(String percent);
+
+  /// No description provided for @performanceLossRecoverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recoverable'**
+  String get performanceLossRecoverable;
+
+  /// No description provided for @performanceLossUnrecoverable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recoverable'**
+  String get performanceLossUnrecoverable;
+
+  /// No description provided for @performanceTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow\'s outlook'**
+  String get performanceTomorrow;
+
+  /// No description provided for @performanceTomorrowGeneration.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected generation'**
+  String get performanceTomorrowGeneration;
+
+  /// No description provided for @performanceTomorrowLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected loss'**
+  String get performanceTomorrowLoss;
+
+  /// No description provided for @performanceRiskLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low risk'**
+  String get performanceRiskLow;
+
+  /// No description provided for @performanceRiskMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium risk'**
+  String get performanceRiskMedium;
+
+  /// No description provided for @performanceRiskHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High risk'**
+  String get performanceRiskHigh;
+
+  /// No description provided for @performanceRiskPreventable.
+  ///
+  /// In en, this message translates to:
+  /// **'Preventable'**
+  String get performanceRiskPreventable;
+
   /// No description provided for @forecastTitle.
   ///
   /// In en, this message translates to:
@@ -601,6 +667,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No months short} =1{1 month short} other{{count} months short}}'**
   String auditMonthsShort(int count);
+
+  /// No description provided for @billTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill breakdown'**
+  String get billTitle;
+
+  /// No description provided for @billImportUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Units'**
+  String get billImportUnits;
+
+  /// No description provided for @billExportUnitsCredited.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Units (Credited)'**
+  String get billExportUnitsCredited;
+
+  /// No description provided for @billNetBilledUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Billed Units'**
+  String get billNetBilledUnits;
+
+  /// No description provided for @billEnergyCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy Charge'**
+  String get billEnergyCharge;
+
+  /// No description provided for @billFixedCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Charges'**
+  String get billFixedCharges;
+
+  /// No description provided for @billTotalPayable.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL AMOUNT PAYABLE'**
+  String get billTotalPayable;
+
+  /// No description provided for @billRateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'At {rate} per unit · {load} kW sanctioned load'**
+  String billRateNote(String rate, String load);
+
+  /// No description provided for @billUnderCreditedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Under-credited units'**
+  String get billUnderCreditedTitle;
+
+  /// No description provided for @billUnderCreditedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meter recorded {units} kWh more export than the DISCOM credited. This is a separate dispute figure — it does not change the amount payable above.'**
+  String billUnderCreditedBody(String units);
+
+  /// No description provided for @billUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No amount payable yet'**
+  String get billUnavailable;
+
+  /// No description provided for @billUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload this cycle\'s DISCOM bill so the import units and rate can be read.'**
+  String get billUnavailableBody;
 
   /// No description provided for @auditHealthBalanced.
   ///
@@ -1045,6 +1183,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review every figure before filing. You are submitting this in your own name.'**
   String get petitionDisclaimer;
+
+  /// No description provided for @petitionUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get petitionUpload;
+
+  /// No description provided for @petitionEditPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit this text'**
+  String get petitionEditPreview;
+
+  /// No description provided for @petitionSavePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get petitionSavePreview;
+
+  /// No description provided for @petitionCancelPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get petitionCancelPreview;
+
+  /// No description provided for @petitionAccountNoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer account number'**
+  String get petitionAccountNoLabel;
+
+  /// No description provided for @petitionAccountNoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 072440121782'**
+  String get petitionAccountNoHint;
+
+  /// No description provided for @petitionAccountNoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get petitionAccountNoSave;
+
+  /// No description provided for @petitionAccountNoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer account number saved'**
+  String get petitionAccountNoSaved;
+
+  /// No description provided for @petitionPreviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Petition text updated'**
+  String get petitionPreviewSaved;
+
+  /// No description provided for @petitionEvidenceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence added to this petition'**
+  String get petitionEvidenceSaved;
 
   /// No description provided for @alertsTitle.
   ///

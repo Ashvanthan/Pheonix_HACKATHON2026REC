@@ -119,6 +119,32 @@ class StatusStyle {
         return _critical;
     }
   }
+
+  /// The dot colour for one cause in a loss breakdown — reuses the same three
+  /// status hues rather than inventing a per-cause palette.
+  static StatusStyle forCause(PerformanceCause cause) {
+    switch (cause) {
+      case PerformanceCause.normal:
+        return _normal;
+      case PerformanceCause.weather:
+        return _info;
+      case PerformanceCause.soiling:
+      case PerformanceCause.shading:
+        return _warning;
+      case PerformanceCause.clipping:
+        return _info;
+      case PerformanceCause.fault:
+        return _critical;
+      case PerformanceCause.unknown:
+        return const StatusStyle(color: AppColors.textMuted, icon: Icons.help_outline_rounded);
+    }
+  }
+
+  /// Wraps an arbitrary colour for widgets, like [StatusChip], that need a
+  /// [StatusStyle] but the colour comes from display-only backend text (e.g.
+  /// prediction risk level) rather than a shared contract enum.
+  static StatusStyle raw(Color color) =>
+      StatusStyle(color: color, icon: Icons.circle);
 }
 
 /// Icons for each agent, used in alerts and navigation.

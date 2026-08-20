@@ -26,6 +26,14 @@ Future<void> main() async {
   );
 }
 
+/// Messenger for confirmations raised from inside a modal bottom sheet.
+///
+/// `ScaffoldMessenger.of(context)` inside a sheet resolves to a messenger the
+/// sheet itself covers, so a snackbar shown while the sheet stays open is
+/// drawn underneath it and never seen. Routing those through the app-level
+/// messenger puts them above the sheet, where the user actually reads them.
+final rootScaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
 class SolarNexusApp extends ConsumerWidget {
   const SolarNexusApp({super.key});
 
@@ -36,6 +44,7 @@ class SolarNexusApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'SolarNexus',
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
       locale: locale,

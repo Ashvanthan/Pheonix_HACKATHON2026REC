@@ -101,6 +101,7 @@ class PetitionAttachment {
     required this.isPresent,
     this.url,
     this.detail,
+    this.kind,
   });
 
   final String label;
@@ -114,12 +115,25 @@ class PetitionAttachment {
   /// Supporting line, e.g. "3 photographs, EXIF verified".
   final String? detail;
 
+  /// Stable discriminator for which evidence slot this row is —
+  /// `"meter_photo"`, `"bill_document"` or `"account_number"`.
+  ///
+  /// Deliberately separate from [label]: `label` is a display string (and,
+  /// today, English-only regardless of app locale — a pre-existing gap in
+  /// the backend, not something this field fixes). Driving UI behaviour
+  /// (which upload flow a row's action button should open) off [label]
+  /// would silently break the moment that copy changes, so [kind] exists as
+  /// the value to switch on instead. Null only for older cached responses
+  /// from before this field existed.
+  final String? kind;
+
   factory PetitionAttachment.fromJson(Map<String, dynamic> json) {
     return PetitionAttachment(
       label: asString(json['label']),
       isPresent: asBool(json['is_present'], fallback: true),
       url: asStringOrNull(json['url']),
       detail: asStringOrNull(json['detail']),
+      kind: asStringOrNull(json['kind']),
     );
   }
 }

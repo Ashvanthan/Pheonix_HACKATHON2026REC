@@ -24,19 +24,32 @@ import '../widgets/surface_card.dart';
 /// documents are halves of the same monthly comparison, and separating them
 /// into different screens would hide that they belong together.
 class IngestionSheet extends ConsumerStatefulWidget {
-  const IngestionSheet({super.key, this.initialKind = EvidenceKind.meterPhoto});
+  const IngestionSheet({
+    super.key,
+    this.initialKind = EvidenceKind.meterPhoto,
+    this.periodLabel,
+  });
 
   final EvidenceKind initialKind;
+
+  /// Prefills the billing-cycle field, e.g. when opened from a petition's
+  /// attachment checklist so the evidence lands on the same cycle the
+  /// petition already covers rather than a new/blank one.
+  final String? periodLabel;
 
   static Future<void> show(
     BuildContext context, {
     EvidenceKind initialKind = EvidenceKind.meterPhoto,
+    String? periodLabel,
   }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => IngestionSheet(initialKind: initialKind),
+      builder: (_) => IngestionSheet(
+        initialKind: initialKind,
+        periodLabel: periodLabel,
+      ),
     );
   }
 
@@ -112,9 +125,15 @@ class _IngestionSheetState extends ConsumerState<IngestionSheet>
               Expanded(
                 child: TabBarView(
                   controller: _tabs,
-                  children: const [
-                    _IngestionPane(kind: EvidenceKind.meterPhoto),
-                    _IngestionPane(kind: EvidenceKind.billDocument),
+                  children: [
+                    _IngestionPane(
+                      kind: EvidenceKind.meterPhoto,
+                      initialPeriodLabel: widget.periodLabel,
+                    ),
+                    _IngestionPane(
+                      kind: EvidenceKind.billDocument,
+                      initialPeriodLabel: widget.periodLabel,
+                    ),
                   ],
                 ),
               ),
@@ -145,9 +164,12 @@ class _SheetHandle extends StatelessWidget {
 
 /// One pathway's full journey: prompt → uploading → confirm → saved.
 class _IngestionPane extends ConsumerStatefulWidget {
-  const _IngestionPane({required this.kind});
+  const _IngestionPane({required this.kind, this.initialPeriodLabel});
 
   final EvidenceKind kind;
+
+  /// Prefills the billing-cycle field — see [IngestionSheet.periodLabel].
+  final String? initialPeriodLabel;
 
   @override
   ConsumerState<_IngestionPane> createState() => _IngestionPaneState();
@@ -156,7 +178,8 @@ class _IngestionPane extends ConsumerStatefulWidget {
 class _IngestionPaneState extends ConsumerState<_IngestionPane> {
   final _valueController = TextEditingController();
   final _importController = TextEditingController();
-  final _periodController = TextEditingController();
+  late final _periodController =
+      TextEditingController(text: widget.initialPeriodLabel ?? '');
   bool _showPeriodError = false;
 
   bool get _isMeter => widget.kind == EvidenceKind.meterPhoto;

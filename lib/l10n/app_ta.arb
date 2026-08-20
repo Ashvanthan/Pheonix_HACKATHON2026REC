@@ -67,6 +67,20 @@
   "performanceHistory": "சமீபத்திய நாட்கள்",
   "performanceHistoryEmpty": "இன்னும் செயல்திறன் வரலாறு இல்லை.",
   "performanceHistoryEmptyBody": "உங்கள் அமைப்பு தரவை அனுப்பியதும் முடிவுகள் இங்கே தோன்றும்.",
+  "performanceLossBreakdown": "இன்றைய இழப்பு பிரிவு",
+  "performanceLossShare": "இன்றைய இழப்பில் {percent}%",
+  "@performanceLossShare": {
+    "placeholders": { "percent": { "type": "String" } }
+  },
+  "performanceLossRecoverable": "மீட்டெடுக்கக்கூடியது",
+  "performanceLossUnrecoverable": "மீட்டெடுக்க முடியாதது",
+  "performanceTomorrow": "நாளையத்தின் முன்னோட்டம்",
+  "performanceTomorrowGeneration": "எதிர்பார்க்கப்படும் உற்பத்தி",
+  "performanceTomorrowLoss": "எதிர்பார்க்கப்படும் இழப்பு",
+  "performanceRiskLow": "குறைந்த ஆபத்து",
+  "performanceRiskMedium": "நடுத்தர ஆபத்து",
+  "performanceRiskHigh": "அதிக ஆபத்து",
+  "performanceRiskPreventable": "தடுக்கக்கூடியது",
 
   "forecastTitle": "முன்னறிவிப்பு",
   "forecastSubtitle": "அடுத்த 7 நாட்கள்: உற்பத்தி vs பயன்பாடு",
@@ -105,6 +119,24 @@
   "@auditMonthsShort": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "billTitle": "கட்டண விவரம்",
+  "billImportUnits": "பெறப்பட்ட யூனிட்கள்",
+  "billExportUnitsCredited": "அனுப்பிய யூனிட்கள் (வரவு)",
+  "billNetBilledUnits": "நிகர கட்டண யூனிட்கள்",
+  "billEnergyCharge": "மின்சார கட்டணம்",
+  "billFixedCharges": "நிலையான கட்டணம்",
+  "billTotalPayable": "மொத்தம் செலுத்த வேண்டியது",
+  "billRateNote": "ஒரு யூனிட் {rate} · {load} kW அனுமதிக்கப்பட்ட சுமை",
+  "@billRateNote": {
+    "placeholders": { "rate": { "type": "String" }, "load": { "type": "String" } }
+  },
+  "billUnderCreditedTitle": "வரவு வைக்காத யூனிட்கள்",
+  "billUnderCreditedBody": "உங்கள் மீட்டர் காட்டியதை விட {units} kWh குறைவாகவே மின்வாரியம் வரவு வைத்துள்ளது. இது தனி புகார் தொகை — மேலே உள்ள செலுத்த வேண்டிய தொகையை இது மாற்றாது.",
+  "@billUnderCreditedBody": {
+    "placeholders": { "units": { "type": "String" } }
+  },
+  "billUnavailable": "செலுத்த வேண்டிய தொகை இன்னும் இல்லை",
+  "billUnavailableBody": "இந்த மாதத்தின் மின்கட்டண ரசீதை பதிவேற்றவும், அதில் இருந்து யூனிட்களும் விலையும் படிக்கப்படும்.",
   "auditHealthBalanced": "சமநிலை",
   "auditHealthLogged": "வேறுபாடு பதிவாகியுள்ளது",
   "auditHealthDisputeReady": "மனு தயார்",
@@ -189,6 +221,16 @@
   "petitionNotReady": "இன்னும் போதிய ஆதாரம் இல்லை",
   "petitionNotReadyBody": "தாக்கல் செய்வதற்கு முன் குறைந்தது இரண்டு பற்றாக்குறை சுழற்சிகளைப் பதிவு செய்யுங்கள். ஒரே மாதப் பிரச்சினையை மின்வாரியத்திடம் நேரடியாகக் கேட்பதே விரைவானது.",
   "petitionDisclaimer": "தாக்கல் செய்வதற்கு முன் ஒவ்வொரு எண்ணையும் சரிபாருங்கள். இதை உங்கள் பெயரிலேயே சமர்ப்பிக்கிறீர்கள்.",
+  "petitionUpload": "பதிவேற்று",
+  "petitionEditPreview": "இந்த உரையைத் திருத்து",
+  "petitionSavePreview": "சேமி",
+  "petitionCancelPreview": "ரத்துசெய்",
+  "petitionAccountNoLabel": "நுகர்வோர் கணக்கு எண்",
+  "petitionAccountNoHint": "எ.கா. 072440121782",
+  "petitionAccountNoSave": "சேமி",
+  "petitionAccountNoSaved": "நுகர்வோர் கணக்கு எண் சேமிக்கப்பட்டது",
+  "petitionPreviewSaved": "மனு உரை புதுப்பிக்கப்பட்டது",
+  "petitionEvidenceSaved": "இந்த மனுவில் ஆதாரம் சேர்க்கப்பட்டது",
 
   "alertsTitle": "எச்சரிக்கைகள்",
   "alertsEmpty": "எச்சரிக்கைகள் இல்லை.",

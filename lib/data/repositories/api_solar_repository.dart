@@ -109,16 +109,33 @@ class ApiSolarRepository implements SolarRepository {
   Future<LedgerEntry> commitLedgerEntry({
     required EvidenceKind kind,
     required String periodLabel,
-    required double value,
+    double? value,
     String? entryId,
+    String? consumerAccountNo,
+    DateTime? capturedAt,
+    String? evidenceUrl,
+    double? billedImportKwh,
+    double? netBilledKwh,
+    double? tariffInr,
+    double? sanctionedLoadKw,
   }) async {
     final json = await _client.postJson(
       ApiEndpoints.advocateLedgerEntry,
       body: {
         'kind': kind.wire,
         'period_label': periodLabel,
-        'value': value,
+        'value': ?value,
         'entry_id': ?entryId,
+        if (evidenceUrl != null && kind == EvidenceKind.meterPhoto)
+          'meter_photo_url': evidenceUrl,
+        if (evidenceUrl != null && kind == EvidenceKind.billDocument)
+          'bill_document_url': evidenceUrl,
+        'captured_at': ?capturedAt?.toIso8601String(),
+        'consumer_account_no': ?consumerAccountNo,
+        'billed_import_kwh': ?billedImportKwh,
+        'net_billed_kwh': ?netBilledKwh,
+        'tariff_inr': ?tariffInr,
+        'sanctioned_load_kw': ?sanctionedLoadKw,
       },
     );
     return LedgerEntry.fromJson(json);
@@ -135,6 +152,18 @@ class ApiSolarRepository implements SolarRepository {
     final json = await _client.postJson(
       ApiEndpoints.advocatePetitionSubmit,
       body: {'petition_id': petitionId},
+    );
+    return DisputePetition.fromJson(json);
+  }
+
+  @override
+  Future<DisputePetition> editPetitionPreview(
+    String petitionId,
+    String previewText,
+  ) async {
+    final json = await _client.postJson(
+      ApiEndpoints.advocatePetitionEdit,
+      body: {'petition_id': petitionId, 'preview_text': previewText},
     );
     return DisputePetition.fromJson(json);
   }

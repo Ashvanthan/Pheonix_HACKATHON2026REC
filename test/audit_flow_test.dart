@@ -182,7 +182,23 @@ void main() {
       expect(petition.periodsCovered, hasLength(audit.underCreditedMonths));
       expect(petition.isSubmitted, isFalse);
       expect(petition.legalBasis, isNotEmpty);
-      expect(petition.isComplete, isTrue);
+    });
+
+    test('reports an incomplete evidence bundle rather than hiding the gap',
+        () async {
+      final petition = await repo.generatePetition();
+
+      // Attachments the backend has not collected yet are what the sheet's
+      // upload / account-number controls key off, so a petition missing
+      // evidence must say so instead of claiming to be complete.
+      expect(petition.isComplete, isFalse);
+
+      final missing = petition.attachments.where((a) => !a.isPresent);
+      expect(missing, isNotEmpty);
+      expect(
+        missing.map((a) => a.kind),
+        containsAll(['meter_photo', 'account_number']),
+      );
     });
 
     test('submitting marks every disputed cycle as filed', () async {

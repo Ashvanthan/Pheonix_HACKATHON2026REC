@@ -1,5 +1,6 @@
 fastapi
 uvicorn[standard]
+python-multipart
 pydantic
 pydantic-settings
 python-dotenv
@@ -8,3 +9,15 @@ numpy
 pandas
 pvlib
 firebase-admin
+
+# Advocate Agent (Agent 2) — meter photo + bill document extraction.
+# Pinned to paddleocr 2.x + paddlepaddle 2.6.2: paddleocr 3.x pulls in
+# paddlex -> modelscope, which hard-imports torch even though PaddleOCR's own
+# inference engine is paddlepaddle, not torch. This backend's torch 2.3.0
+# install fails to load (`shm.dll` load error, a broken/incompatible Windows
+# wheel) so anything that transitively imports torch is unusable here. The
+# 2.x API (PaddleOCR(...).ocr(...)) has no such dependency and was verified
+# end-to-end in this environment. See app/services/meter_vision_service.py.
+paddlepaddle==2.6.2
+paddleocr==2.7.3
+pymupdf

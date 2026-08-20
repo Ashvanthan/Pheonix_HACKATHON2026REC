@@ -46,6 +46,9 @@ class ApiEndpoints {
   /// Marks a generated petition as filed.
   static const String advocatePetitionSubmit = '/advocate/petition/submit';
 
+  /// Persists a user's in-place rewrite of a petition's preview text.
+  static const String advocatePetitionEdit = '/advocate/petition/edit';
+
   static const String alerts = '/alerts';
 
   static const String reportsWeekly = '/reports/weekly';

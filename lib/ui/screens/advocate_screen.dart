@@ -133,6 +133,13 @@ class _AuditBody extends ConsumerWidget {
               if (audit.latest != null) ...[
                 _LatestCycleCard(entry: audit.latest!, audit: audit, l10n: l10n),
                 const SizedBox(height: AppSpace.lg),
+
+                // What the DISCOM is actually asking for this cycle, above the
+                // argument about what it got wrong — a user opening this screen
+                // with a bill in hand should find their own bill's arithmetic
+                // first, and be able to check it line by line.
+                _BillBreakdownCard(entry: audit.latest!, l10n: l10n),
+                const SizedBox(height: AppSpace.lg),
               ],
 
               // The verdict on responsibility. Placed before the filing control
@@ -328,6 +335,226 @@ class _LatestCycleCard extends StatelessWidget {
         .expand((e) => [e.meterExportKwh, e.billedCreditKwh, e.expectedYieldKwh ?? 0]);
     final max = values.fold<double>(0, (a, b) => b > a ? b : a);
     return max <= 0 ? 1 : max;
+  }
+}
+
+/// The DISCOM's own four-step arithmetic for this cycle, line by line.
+///
+///   Net Billed Units = max(0, Import − Credited Export)
+///   Energy Charge    = Net Billed Units × rate
+///   Fixed Charges    = sanctioned load × rate/kW
+///   Total            = Energy + Fixed
+///
+/// The lines are shown in that order so the user can follow the sum down the
+/// card against the paper bill in their hand. Every figure comes from the
+/// backend; the app never sums them itself, so what is on screen always matches
+/// the server's record.
+///
+/// Under-credited units sit BELOW the total, in their own visually distinct
+/// note. That separation is the point: the shortfall is a claim being made
+/// against the utility, not a deduction from what is owed today.
+class _BillBreakdownCard extends StatelessWidget {
+  const _BillBreakdownCard({required this.entry, required this.l10n});
+
+  final LedgerEntry entry;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!entry.hasBillBreakdown) {
+      return SurfaceCard(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.request_quote_rounded,
+                size: 20, color: AppColors.textMuted),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.billUnavailable, style: AppText.bodyStrong),
+                  const SizedBox(height: AppSpace.xs),
+                  Text(l10n.billUnavailableBody, style: AppText.body),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(l10n.billTitle.toUpperCase(), style: AppText.label),
+              ),
+              Text(entry.periodLabel, style: AppText.caption),
+            ],
+          ),
+          const SizedBox(height: AppSpace.lg),
+
+          _BillLine(
+            label: l10n.billImportUnits,
+            value: Fmt.kwh(entry.importUnits!),
+          ),
+          _BillLine(
+            label: l10n.billExportUnitsCredited,
+            value: Fmt.kwh(entry.exportUnitsCredited ?? entry.billedCreditKwh),
+          ),
+          _BillLine(
+            label: l10n.billNetBilledUnits,
+            value: Fmt.kwh(entry.netBilledUnits!),
+            emphasise: true,
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpace.sm),
+            child: Divider(color: AppColors.grid, height: 1),
+          ),
+          _BillLine(
+            label: l10n.billEnergyCharge,
+            value: Fmt.inr(entry.energyChargeInr!),
+          ),
+          _BillLine(
+            label: l10n.billFixedCharges,
+            value: Fmt.inr(entry.fixedChargesInr!),
+          ),
+
+          const SizedBox(height: AppSpace.md),
+          // The bottom line, weighted like one.
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.md,
+              vertical: AppSpace.md,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.amber.withValues(alpha: 0.10),
+              borderRadius: AppRadius.md,
+              border: Border.all(color: AppColors.amber.withValues(alpha: 0.28)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.billTotalPayable,
+                    style: AppText.label.copyWith(color: AppColors.amber),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.sm),
+                Text(
+                  Fmt.inr(entry.totalAmountPayableInr!),
+                  style: AppText.metric.copyWith(
+                    fontSize: 24,
+                    color: AppColors.amber,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          if (entry.energyRateInr != null && entry.sanctionedLoadKw != null) ...[
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              l10n.billRateNote(
+                Fmt.inr(entry.energyRateInr!),
+                Fmt.kw(entry.sanctionedLoadKw!),
+              ),
+              style: AppText.caption,
+            ),
+          ],
+
+          // Deliberately after the total, and styled as a note rather than as a
+          // line item, so it can never be read as part of the sum above.
+          if ((entry.underCreditedUnits ?? 0) > 0.05) ...[
+            const SizedBox(height: AppSpace.lg),
+            Container(
+              padding: const EdgeInsets.all(AppSpace.md),
+              decoration: BoxDecoration(
+                color: AppColors.coral.withValues(alpha: 0.08),
+                borderRadius: AppRadius.md,
+                border: Border.all(color: AppColors.coral.withValues(alpha: 0.22)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.report_problem_rounded,
+                      size: 18, color: AppColors.coral),
+                  const SizedBox(width: AppSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${l10n.billUnderCreditedTitle} · '
+                          '${Fmt.kwh(entry.underCreditedUnits!)} ${l10n.unitKwh}',
+                          style: AppText.bodyStrong
+                              .copyWith(color: AppColors.coral),
+                        ),
+                        const SizedBox(height: AppSpace.xs),
+                        Text(
+                          l10n.billUnderCreditedBody(
+                            Fmt.kwh(entry.underCreditedUnits!),
+                          ),
+                          style: AppText.body,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One label-and-figure row of the breakdown.
+class _BillLine extends StatelessWidget {
+  const _BillLine({
+    required this.label,
+    required this.value,
+    this.emphasise = false,
+  });
+
+  final String label;
+  final String value;
+
+  /// Net billed units is the pivot of the whole sum, so it carries slightly
+  /// more weight than the readings it derives from.
+  final bool emphasise;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: emphasise ? AppText.bodyStrong : AppText.body,
+              maxLines: 2,
+            ),
+          ),
+          const SizedBox(width: AppSpace.md),
+          Text(
+            value,
+            style: emphasise
+                ? AppText.metric.copyWith(fontSize: 16)
+                : AppText.metric.copyWith(
+                    fontSize: 15,
+                    color: AppColors.textSecondary,
+                  ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -149,6 +149,16 @@ class IngestionController extends StateNotifier<IngestionState> {
             kind: state.kind,
             periodLabel: period,
             value: value,
+            consumerAccountNo: result.consumerAccountNo,
+            capturedAt: result.capturedAt,
+            evidenceUrl: result.previewUrl,
+            // The rest of what the bill said. Forwarded rather than dropped
+            // because the amount payable cannot be computed without the import
+            // reading and the bill's own per-unit rate — and a rate guessed
+            // from a default would reproduce a bill the DISCOM never issued.
+            billedImportKwh: result.billedImportKwh,
+            netBilledKwh: result.netBilledKwh,
+            tariffInr: result.tariffInr,
           );
 
       _ref.invalidate(auditProvider);
